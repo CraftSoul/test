@@ -362,8 +362,7 @@ body.view-only #importCustomZipBtn,
 body.view-only .deck-remove-btn,
 body.view-only .deck-add-btn,
 body.view-only .card-remove-icon,
-body.view-only .card-mobile-actions,
-body.view-only .card-badge-desktop{display:none !important}
+body.view-only .card-mobile-actions .mobile-remove-btn{display:none !important}
 body.view-only .nation-selector select{pointer-events:none;opacity:.6;cursor:default}
 body.view-only .card-item{cursor:pointer}
 body.view-only .deck-panel{max-height:none;position:sticky;top:16px}
@@ -1361,10 +1360,10 @@ function updateReturnHint(){
     hint.style.color=total===39?'#8fdf8f':'#c9b06b';
   }else if(urlParams.limit===2){
     const chk=checkLimit(2);
-    hint.textContent=chk.ok?'符合标准卡组规则':`不符合：${chk.reason}`;
+    hint.textContent=chk.ok?'可跳转':`不允许：${chk.reason}`;
     hint.style.color=chk.ok?'#8fdf8f':'#ff9999';
   }else{
-    hint.textContent=`当前 ${total} 张（无限制）`;
+    hint.textContent=`当前 ${total} 张`;
     hint.style.color='#c9b06b';
   }
 }
@@ -1375,7 +1374,7 @@ function doReturn(){
     if(card.isCustom&&!card.importId){alert('卡组包含纯自定义卡牌，无法返回');return;}
   }
   const chk=checkLimit(urlParams.limit);
-  if(!chk.ok){alert('卡组不符合要求：\n'+chk.reason);return;}
+  if(!urlParams.viewOnly && !chk.ok){alert('卡组不符合要求：\n'+chk.reason);return;}
   const code=exportDeckCode();
   if(!code) return;
   try{
