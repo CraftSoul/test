@@ -1004,6 +1004,7 @@ let urlParams={deckCode:null,returnUrl:null,field:'deckCode',limit:null,viewOnly
 let initialDeckCode=null;
 let returnMode=false;
 let viewOnlyMode=false;
+let limitParam=0;
 
 const LANG_LIST=[
   {code:'zh-Hans',label:'简体中文'},{code:'zh-Hant',label:'繁體中文'},
@@ -1241,6 +1242,7 @@ function applyUrlParams(){
   if(urlParams.limit===null||isNaN(urlParams.limit)||![0,1,2].includes(urlParams.limit)){
     urlParams.limit=urlParams.returnUrl?2:0;
   }
+  limitParam=urlParams.limit;
   if(viewOnlyMode || urlParams.viewOnly){
     urlParams.limit = 0;
   }
@@ -1277,7 +1279,6 @@ function applyUrlParams(){
     if(parsedOk){
       viewOnlyMode=true;
       document.body.classList.add('view-only');
-      urlParams.limit=0;
     }else{
       setTimeout(()=>alert('viewOnly 模式需要有效的 deckCode，已降级为普通模式'),150);
     }
@@ -1302,7 +1303,14 @@ function applyUrlParams(){
     const langSel=document.getElementById('imgLang');
     if(langSel) langSel.value=urlParams.lang;
   }
-
+  function applyLimitToFilters(){
+    if(limitParam===1||limitParam===2){
+      document.querySelectorAll('.filter-chip[data-filter="status"]').forEach(ch=>{
+        const v=ch.dataset.val;
+        if(v==='spawn'||v==='veteran'||v==='custom') ch.style.display='none';
+      });
+    }
+  }
   // 刷新 UI
   updateAllDecksUI();
   renderCards();
@@ -1315,6 +1323,7 @@ function applyUrlParams(){
     renderCards();
     renderPagination();
   }
+  applyLimitToFilters();
 }
 
 function validateStandardDeck(main,ally){
@@ -1361,10 +1370,10 @@ function updateReturnHint(){
   const hint=document.getElementById('returnHint');
   if(!hint||!returnMode) return;
   const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
-  if(urlParams.limit===1){
+  if(limitParams===1){
     hint.textContent=`当前 ${total} / 39 张`;
     hint.style.color=total===39?'#8fdf8f':'#c9b06b';
-  }else if(urlParams.limit===2){
+  }else if(limitParam===2){
     const chk=checkLimit(2);
     hint.textContent=chk.ok?'可跳转':`不允许：${chk.reason}`;
     hint.style.color=chk.ok?'#8fdf8f':'#ff9999';
@@ -1379,7 +1388,7 @@ function doReturn(){
   for(const {card} of deckMap.values()){
     if(card.isCustom&&!card.importId){alert('卡组包含纯自定义卡牌，无法返回');return;}
   }
-  const chk=checkLimit(urlParams.limit);
+  const chk=checkLimit(limitParam);
   if(!urlParams.viewOnly && !chk.ok){alert('卡组不符合要求：\n'+chk.reason);return;}
   const code=exportDeckCode();
   if(!code) return;
@@ -1823,7 +1832,7 @@ function groupAttributes(set){
 }
 function filterCardsLogic(){
   let res=[...allCards];
-  if(!urlParams.limit){
+  if(limitParam===1||limitParam===2){
     res=res.filter(c=>!c.isSpawn&&!c.isVeteranSet&&!c.isCustom);
   }
   const query=document.getElementById('searchInput').value;
@@ -1902,7 +1911,10 @@ function renderCards(){
   // viewOnly：只展示 deckMap 中的卡（去重+计数）
   if(viewOnlyMode){
     const container=document.getElementById('cardContainer');
-    const entries=Array.from(deckMap.values());
+    let entries=Array.from(deckMap.values());
+    if(limitParam===1||limitParam===2){
+      entries=entries.filter(e=>!e.card.isSpawn&&!e.card.isVeteranSet&&!e.card.isCustom);
+    }
     if(!entries.length){
       container.innerHTML='<div style="color:#e9dbbd;padding:2rem 0;text-align:center;">卡组为空</div>';
       return;
@@ -1974,7 +1986,14 @@ function renderCards(){
 }
 function renderPagination(){
   let total,source;
-  if(viewOnlyMode){total=deckMap.size;source='viewonly';}
+  if(viewOnlyMode){
+    if(limitParam===1||limitParam===2){
+      total=Array.from(deckMap.values()).filter(e=>!e.card.isSpawn&&!e.card.isVeteranSet&&!e.card.isCustom).length;
+    }else{
+      total=deckMap.size;
+    }
+    source='viewonly';
+  }
   else{total=filteredCards.length;source='normal';}
   const pages=Math.ceil(total/PAGE_SIZE);
   const pagDiv=document.getElementById('pagination');
