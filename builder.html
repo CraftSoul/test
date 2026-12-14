@@ -367,7 +367,8 @@ body.view-only .nation-selector select{pointer-events:none;opacity:.6;cursor:def
 body.view-only .card-item{cursor:pointer}
 body.view-only .deck-panel{max-height:none;position:sticky;top:16px}
 body.view-only .deck-list{max-height:none}
-body.view-only #returnBar{display:block !important}
+body.view-only.return-mode #returnBar{display:block !important}
+body.view-only .deck-card-row{cursor:default}
 @media (max-width:860px){
   body.view-only .deck-panel{display:none}
 }
@@ -1240,6 +1241,9 @@ function applyUrlParams(){
   if(urlParams.limit===null||isNaN(urlParams.limit)||![0,1,2].includes(urlParams.limit)){
     urlParams.limit=urlParams.returnUrl?2:0;
   }
+  if(viewOnlyMode || urlParams.viewOnly){
+    urlParams.limit = 0;
+  }
   // 先尝试解析 deckCode
   let parsedOk=false;
   if(urlParams.deckCode){
@@ -1273,6 +1277,7 @@ function applyUrlParams(){
     if(parsedOk){
       viewOnlyMode=true;
       document.body.classList.add('view-only');
+      urlParams.limit=0;
     }else{
       setTimeout(()=>alert('viewOnly 模式需要有效的 deckCode，已降级为普通模式'),150);
     }
@@ -1281,6 +1286,7 @@ function applyUrlParams(){
   // returnUrl
   if(urlParams.returnUrl){
     returnMode=true;
+    document.body.classList.add('return-mode');
     const ub=document.getElementById('uploadBar');
     if(ub) ub.style.display='none';
     const rb=document.getElementById('returnBar');
@@ -2061,7 +2067,10 @@ function renderDeckList(containerId){
     </div>`;
   }
   container.innerHTML=html;
-  if(viewOnlyMode) return;
+  if(viewOnlyMode){
+    attachThumbnails(container);
+    return;
+  }
   container.querySelectorAll('.deck-remove-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const id=parseInt(btn.dataset.id);if(!isNaN(id))removeFromDeck(id);}));
   container.querySelectorAll('.deck-add-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const id=parseInt(btn.dataset.id);if(!isNaN(id)){const card=allCards.find(c=>c.id===id);if(card)addToDeck(card);}}));
   attachThumbnails(container);
