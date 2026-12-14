@@ -1823,7 +1823,7 @@ function groupAttributes(set){
 }
 function filterCardsLogic(){
   let res=[...allCards];
-  if(urlParams.limit===1){
+  if(!urlParams.limit){
     res=res.filter(c=>!c.isSpawn&&!c.isVeteranSet&&!c.isCustom);
   }
   const query=document.getElementById('searchInput').value;
