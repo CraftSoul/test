@@ -369,7 +369,6 @@ body.view-only .deck-panel{max-height:none;position:sticky;top:16px}
 body.view-only .deck-list{max-height:none}
 body.view-only.return-mode #returnBar{display:block !important}
 body.view-only .deck-card-row{cursor:default}
-body.return-mode .filter-panel{display:none !important}
 @media (max-width:860px){
   body.view-only .deck-panel{display:none}
 }
@@ -1326,10 +1325,6 @@ function applyUrlParams(){
     renderPagination();
   }
   applyLimitToFilters();
-  if(returnMode){
-    document.querySelector('.filter-panel')?.style.setProperty('display','none');
-   document.querySelectorAll('.filter-chip[data-filter="status"][data-val="custom"]').forEach(el=>{el.style.display='none';});
-  }
 }
 
 function validateStandardDeck(main,ally){
