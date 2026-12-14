@@ -369,6 +369,7 @@ body.view-only .deck-panel{max-height:none;position:sticky;top:16px}
 body.view-only .deck-list{max-height:none}
 body.view-only.return-mode #returnBar{display:block !important}
 body.view-only .deck-card-row{cursor:default}
+body.return-mode .filter-panel{display:none !important}
 @media (max-width:860px){
   body.view-only .deck-panel{display:none}
 }
@@ -1218,6 +1219,11 @@ function parseUrlParams(){
   urlParams.viewOnly=(vo==='1'||vo==='true'||vo==='');
   const lg=p.get('lang');
   urlParams.lang=(lg&&LANG_LIST.some(l=>l.code===lg))?lg:null;
+  if(urlParams.limit===null||isNaN(urlParams.limit)||![0,1,2].includes(urlParams.limit)){
+    urlParams.limit=urlParams.returnUrl?2:0;
+  }
+  limitParam=urlParams.limit;
+  returnMode=!!urlParams.returnUrl;
 }
 
 function getDisplayLangFallback(){
@@ -1239,10 +1245,6 @@ function loadDeckFromParsed({mainFaction,allyFaction,cardEntries}){
 }
 
 function applyUrlParams(){
-  if(urlParams.limit===null||isNaN(urlParams.limit)||![0,1,2].includes(urlParams.limit)){
-    urlParams.limit=urlParams.returnUrl?2:0;
-  }
-  limitParam=urlParams.limit;
   if(viewOnlyMode || urlParams.viewOnly){
     urlParams.limit = 0;
   }
@@ -1324,6 +1326,10 @@ function applyUrlParams(){
     renderPagination();
   }
   applyLimitToFilters();
+  if(returnMode){
+    document.querySelector('.filter-panel')?.style.setProperty('display','none');
+   document.querySelectorAll('.filter-chip[data-filter="status"][data-val="custom"]').forEach(el=>{el.style.display='none';});
+  }
 }
 
 function validateStandardDeck(main,ally){
@@ -1370,7 +1376,7 @@ function updateReturnHint(){
   const hint=document.getElementById('returnHint');
   if(!hint||!returnMode) return;
   const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
-  if(limitParams===1){
+  if(limitParam===1){
     hint.textContent=`当前 ${total} / 39 张`;
     hint.style.color=total===39?'#8fdf8f':'#c9b06b';
   }else if(limitParam===2){
