@@ -142,7 +142,7 @@ tr:nth-child(even) td{background:rgba(255,255,255,.02)}
   "status": "ok",
   "timestamp": "2026-09-25T11:30:00.000Z",
   "uptime": 12.34,
-  "version": "v54"
+  "version": "v53"
 }</code></pre>
             <button class="copy-btn" data-copy-target="code">复制</button>
         </div>
@@ -423,6 +423,93 @@ with open('deck.png', 'wb') as f:
             <button class="copy-btn" data-copy-target="code">复制</button>
         </div>
     </div>
+
+        <!-- /cards -->
+    <div class="section">
+        <h2>/cards <span class="method">GET</span><span class="method post">POST</span></h2>
+        <div class="endpoint-box">
+            <pre><code>https://karsenal-api.netlify.app/.netlify/functions/cards</code></pre>
+            <button class="copy-btn" data-copy-target="endpoint">复制</button>
+        </div>
+        <div class="desc">
+            <span class="zh">获取 data.json 卡牌数据。</span>
+            <span class="en">Obtain data.json card data.</span>
+        </div>
+        <div class="kv"><span><b>Content-Type:</b> application/json</span></div>
+
+        <div class="sub-title"><span class="zh">请求体</span><span class="en">Request Body</span></div>
+        <div class="table-scroll">
+        <table>
+            <thead><tr>
+                <th><span class="zh">参数</span><span class="en">Item</span></th>
+                <th><span class="zh">类型</span><span class="en">Type</span></th>
+                <th><span class="zh">默认值</span><span class="en">Default</span></th>
+                <th><span class="zh">描述</span><span class="en">Description</span></th>
+            </tr></thead>
+            <tbody>
+                <tr><td><code>lang</code></td><td>string</td><td>-</td><td><span class="zh">指定返回语言；未指定时 <code>title</code> 与 <code>text</code> 返回 JSON 结构</span><span class="en">Specify language; when omitted, <code>title</code> and <code>text</code> return JSON structures</span></td></tr>
+                <tr><td><code>fields</code></td><td>[string]</td><td>-</td><td><span class="zh">返回特定字段</span><span class="en">Return specific fields</span></td></tr>
+            </tbody>
+        </table>
+        </div>
+
+        <div class="sub-title"><span class="zh">响应格式</span><span class="en">Response Format</span></div>
+        <div class="code-wrap">
+            <pre><code class="lang-json">{
+  "version": "v53",
+  "cards": [
+    {
+      "cardId": "the_war_machine",
+      "importId": "bK",
+      "reserved": false,
+      "title": "战争机器",
+      …
+    },
+    …
+  ]
+}</code></pre>
+            <button class="copy-btn" data-copy-target="code">复制</button>
+        </div>
+
+        <div class="sub-title"><span class="zh">示例</span><span class="en">Example</span></div>
+        <div class="code-wrap">
+            <pre><code class="lang-bash">curl https://karsenal-api.netlify.app/.netlify/functions/cards?lang=zh-Hans</code></pre>
+            <button class="copy-btn" data-copy-target="code">复制</button>
+        </div>
+    </div>
+
+    <!-- builder params -->
+<div class="section">
+    <h2><span class="zh">卡组构筑页参数</span><span class="en">Deck Builder Parameters</span></h2>
+    <div class="desc">
+        <span class="zh">通过 URL 查询参数控制 <code>builder.html</code> 的行为。</span>
+        <span class="en">Control <code>builder.html</code> behavior via URL query parameters.</span>
+    </div>
+
+    <div class="table-scroll">
+    <table>
+        <thead><tr>
+            <th><span class="zh">参数</span><span class="en">Item</span></th>
+            <th><span class="zh">类型</span><span class="en">Type</span></th>
+            <th><span class="zh">默认值</span><span class="en">Default</span></th>
+            <th><span class="zh">描述</span><span class="en">Description</span></th>
+        </tr></thead>
+        <tbody>
+            <tr><td><code>deckCode</code></td><td>string</td><td>-</td><td><span class="zh">初始卡组代码，页面加载时自动解析载入</span><span class="en">Initial deck code, parsed and loaded automatically on page load</span></td></tr>
+            <tr><td><code>returnUrl</code></td><td>string</td><td>-</td><td><span class="zh">跳转链接。启用后隐藏自定义卡牌 / 自定义阵营相关控件，并显示「确定并返回」按钮</span><span class="en">Return URL. When set, custom card / faction controls are hidden and a "Confirm & Return" button is shown</span></td></tr>
+            <tr><td><code>field</code></td><td>string</td><td><code>deckCode</code></td><td><span class="zh">跳转时传递卡组代码的查询字段名</span><span class="en">Query field name used to pass the deck code on return</span></td></tr>
+            <tr><td><code>limit</code></td><td>number</td><td><span class="zh">无跳转 0 / 有跳转 2</span><span class="en">0 without returnUrl, 2 with it</span></td><td><span class="zh"><code>0</code> 无限制；<code>1</code> 需 39 张（不含总部）并隐藏衍生 / 老兵 / 自定义卡；<code>2</code> 标准卡组规则。仅在点击「确定并返回」时校验</span><span class="en"><code>0</code> unlimited; <code>1</code> requires 39 cards (excluding HQ) and hides spawn / veteran / custom cards; <code>2</code> standard deck rules. Validated only on "Confirm & Return"</span></td></tr>
+            <tr><td><code>viewOnly</code></td><td>boolean</td><td>false</td><td><span class="zh">展示模式：只读，网格仅展示卡组卡牌，点击卡牌打开详情模态框。需要有效 <code>deckCode</code>。与 <code>returnUrl</code> 不冲突</span><span class="en">View-only mode: read-only, grid shows only deck cards, clicking a card opens the detail modal. Requires a valid <code>deckCode</code>. Compatible with <code>returnUrl</code></span></td></tr>
+            <tr><td><code>lang</code></td><td>string</td><td><code>zh-Hans</code></td><td><span class="zh">默认卡牌语言（非法值回退 <code>zh-Hans</code>）</span><span class="en">Default card language (falls back to <code>zh-Hans</code> if invalid)</span></td></tr>
+        </tbody>
+    </table>
+    </div>
+
+    <div class="note">
+        <span class="zh">※ 分享功能生成的链接默认附带 <code>viewOnly=1</code>，可选附带 <code>lang</code>；不含自定义卡牌与自定义阵营。</span>
+        <span class="en">※ Share links include <code>viewOnly=1</code> by default and optionally <code>lang</code>; they never contain custom cards or custom factions.</span>
+    </div>
+</div>
 
     <div class="section">
         <h2><span class="zh">许可</span><span class="en">License</span></h2>
