@@ -318,7 +318,7 @@
         <div class="input-row">
             <div class="input-group">
                 <label>英文卡名</label>
-                <input type="text" id="cardNameInput" placeholder="例: RESISTANCE" value="STALINGRAD">
+                <input type="text" id="cardNameInput" placeholder="例: RESISTANCE" value="REYKJAVIK">
             </div>
             <div class="lang-group">
                 <label>语言</label>
@@ -375,7 +375,7 @@
 
 <script>
     (function() {
-        const LATEST_VERSION_NUM = 54;
+        const LATEST_VERSION_NUM = 55;
         function generateVersionList() {
             let versions = [];
             for (let i = 0; i <= 9 + LATEST_VERSION_NUM % 10; i++) {
@@ -931,8 +931,7 @@
             else if(cardNameInput.value.trim()) performSearch(false, null);
         });
 
-        // 初始自动检索 STALINGRAD
-        setTimeout(() => { if(cardNameInput.value.trim() === "STALINGRAD") performSearch(false, null); }, 120);
+        setTimeout(() => { if(cardNameInput.value.trim() === "REYKJAVIK") performSearch(false, null); }, 120);
     })();
 </script>
 </body>

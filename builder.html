@@ -6,6 +6,7 @@
 <title>KARDS 军械库 | 卡组构筑</title>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
@@ -211,8 +212,7 @@ select,.search-input{width:100%;background:#1e1c16;border:1px solid #aa8e4e;bord
 .mini-btn.cancel{background:#5e3c1f;color:#ffcf8a}
 .mini-btn.cancel:hover{background:#b6521a;color:#fff}
 
-.switch-item.disabled,
-.gen-control.disabled{opacity:.4;filter:grayscale(.85);pointer-events:none;user-select:none}
+.switch-item.disabled,.gen-control.disabled{opacity:.4;filter:grayscale(.85);pointer-events:none;user-select:none}
 
 .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
 .switch input{opacity:0;width:0;height:0}
@@ -241,7 +241,6 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
 .set-all-wrapper button{background:#5a6b3c;border:none;padding:2px 12px;border-radius:40px;color:#f5efdb;font-weight:bold;font-size:.7rem;cursor:pointer}
 .set-all-wrapper button:hover{background:#7e9e4a}
 
-/* 导航栏（分栏密铺） */
 .gen-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0;margin:14px -20px 0;background:#15170f;border-top:1px solid rgba(170,142,78,.45);border-bottom:1px solid rgba(170,142,78,.45);position:sticky;top:0;z-index:5}
 .gen-tab{background:transparent;border:none;outline:none;padding:14px 8px;border-radius:0;color:#c9b06b;font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;box-shadow:none;border-right:1px solid rgba(170,142,78,.25);text-align:center;letter-spacing:.5px}
 .gen-tab:last-child{border-right:none}
@@ -273,31 +272,14 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
 .pdf-back-preview{display:none;margin:8px 0 0;text-align:center}
 .pdf-back-preview img{max-height:130px;border-radius:8px;border:1px solid #aa8e4e}
 
-/* 上传模态框 */
 .upload-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);z-index:3200;align-items:center;justify-content:center;padding:20px}
 .upload-content{background:#1a1c12;border-radius:28px;border:2px solid #c9aa5b;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
 .upload-form-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;align-items:center}
 .upload-form-row label{min-width:70px;font-size:.75rem;color:#e9dbbd;font-weight:600}
 .upload-form-row input,.upload-form-row select{flex:1;min-width:120px;background:#1e1c16;border:1px solid #aa8e4e;border-radius:40px;padding:.4rem .8rem;color:#f5efdb;font-size:.8rem;outline:none}
-.upload-form-row input[type=color]{
-  -webkit-appearance:none;
-  appearance:none;
-  width:100%;
-  height:100%;
-  min-width:0;
-  min-height:0;
-  padding:0;
-  border:none;
-  background:transparent;
-  cursor:pointer;
-}
-.upload-form-row input[type=color]::-webkit-color-swatch-wrapper{
-  padding:0;
-}
-.upload-form-row input[type=color]::-webkit-color-swatch{
-  border:none;
-  border-radius:0;
-}
+.upload-form-row input[type=color]{-webkit-appearance:none;appearance:none;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:none;background:transparent;cursor:pointer}
+.upload-form-row input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.upload-form-row input[type=color]::-webkit-color-swatch{border:none;border-radius:0}
 .upload-form-row input[type=file]{padding:.3rem .5rem;background:transparent;border:none}
 .upload-preview-area{margin:12px 0;text-align:center;background:#0a0c08;border-radius:16px;padding:8px;border:1px dashed #7d6a42;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .upload-preview-area img{max-width:100%;max-height:260px;border-radius:8px;object-fit:cover}
@@ -314,7 +296,6 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
 .deck-thumbnail{position:fixed;pointer-events:none;z-index:9999;border-radius:8px;border:2px solid #c9aa5b;box-shadow:0 8px 20px rgba(0,0,0,.8);background:#1a1c12;padding:4px;max-width:160px;display:none}
 .deck-thumbnail img{display:block;width:100%;height:auto;border-radius:4px;object-fit:cover}
 
-/* 自定义阵营创建 */
 #customFactionModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);z-index:3300;align-items:center;justify-content:center;padding:20px}
 #customFactionModal .upload-content{max-width:620px}
 .faction-icon-preview{width:60px;height:60px;border-radius:12px;background:#0a0c08;border:1px solid #7d6a42;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
@@ -323,6 +304,80 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
 .faction-icon-preview img.fit-stretch{object-fit:fill}
 
 @media (max-width:600px){.switch-item{min-width:100%;padding:8px 12px 10px}.upload-form-row{flex-direction:column;align-items:stretch}.upload-form-row label{min-width:auto}.deck-thumbnail{max-width:120px}}
+
+/* ============ 详情模态框（viewOnly 使用，来自 index.html） ============ */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.94);backdrop-filter:blur(12px);z-index:4000;align-items:center;justify-content:center;overflow-y:auto;padding:20px 16px}
+.modal-content{background:#121a14;max-width:1020px;width:100%;height:88vh;max-height:88vh;border-radius:28px;display:flex;flex-direction:row;position:relative;border:3px solid;box-shadow:0 20px 40px black;margin:0 auto;overflow:hidden}
+.modal-close{position:absolute;top:12px;right:16px;font-size:28px;cursor:pointer;z-index:25;color:#f0e6cc;background:rgba(0,0,0,.6);width:36px;height:36px;border-radius:40px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close:hover{background:#c9a53b;color:#1e1c10}
+.modal-left{background:#0e120f;display:flex;flex-direction:column;align-items:center;padding:26px 20px 22px;width:350px;flex-shrink:0;overflow-y:auto;max-height:100%;border-right:1px solid rgba(170,142,78,.25)}
+.modal-right{padding:26px 24px 28px;background:#101813;display:flex;flex-direction:column;gap:14px;color:#fef6e6;flex:1;min-width:0;overflow-y:auto;max-height:100%}
+.modal-img-wrap{position:relative;width:100%;max-width:280px;border-radius:15px;overflow:hidden;box-shadow:0 8px 18px black}
+.modal-img-wrap img{width:100%;display:block;transition:filter .25s,opacity .25s}
+.modal-img-wrap img.loading{filter:blur(6px);opacity:.5}
+.modal-actions{display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.action-btn,.version-select{background:#2a2a1c;border:1px solid #b69654;padding:7px 14px;border-radius:32px;cursor:pointer;font-size:.8rem;color:#f5efdb;transition:.15s;font-family:inherit}
+.action-btn:hover,.version-select:hover{background:#c9a53b;color:#1e1c10}
+.version-select{background:#1e1c16}
+.lang-switch{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lang-btn{background:#2e2a1c;border:1px solid #b69654;padding:4px 10px;border-radius:40px;color:#f7ebc6;font-size:.68rem;cursor:pointer;font-family:inherit;transition:.15s}
+.lang-btn:hover{background:#4a3c1c}
+.lang-btn.active{background:#c9a63b;color:#161a0c;font-weight:700}
+.faction-icon-lg{width:30px;height:30px;vertical-align:middle;margin-right:10px;filter:drop-shadow(0 1px 2px black)}
+.reserve-badge{width:22px;height:22px;background:url('reserve.png') no-repeat center;background-size:contain;display:inline-block;margin-left:8px;vertical-align:middle}
+.badge-stat{background:#1e2a1f;border-radius:32px;padding:7px 16px;font-size:.85rem;display:inline-flex;align-items:center;gap:8px;border-left:3px solid;align-self:flex-start}
+.detail-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.9rem;line-height:1.5}
+.detail-line strong{color:#c9b06b;font-size:.82rem}
+.related-section{margin-top:4px;border-top:1px solid rgba(170,142,78,.3);padding-top:12px;display:none}
+.related-section.visible{display:block}
+.related-section-title{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:#c9b06b;margin-bottom:8px;font-weight:600}
+.related-group{margin-bottom:12px}
+.related-group-title{font-size:.7rem;font-weight:600;color:#c9b06b;margin-bottom:6px;letter-spacing:.5px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.related-card-item{background:#1a1f1a;border-radius:15px;overflow:hidden;cursor:pointer;border:2px solid #3a3f3a;transition:transform .1s,border-color .2s}
+.related-card-item:hover{transform:translateY(-2px);border-color:#c9a53b}
+.related-card-item .card-img{aspect-ratio:500/702;background:#0a0f0c}
+.related-card-item .card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.related-card-item .card-info{padding:4px 6px 6px;background:rgba(0,0,0,.7)}
+.related-card-item .card-name{font-size:.6rem;display:flex;justify-content:space-between;align-items:center;gap:2px;color:#faf0cf}
+.related-card-item .card-name span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.related-card-item .exile-tag{font-size:.48rem;padding:2px 4px;border-radius:6px;top:3px;right:3px}
+@media (max-width:780px){.modal{align-items:flex-start}.modal-content{flex-direction:column;max-width:680px;height:auto;max-height:none}.modal-left{width:100%;max-height:none;padding:24px 20px 16px;border-right:none;border-bottom:1px solid rgba(170,142,78,.25)}.modal-right{max-height:none;padding:20px 22px 28px}}
+
+/* ============ viewOnly 模式隐藏规则 ============ */
+body.view-only .filter-panel,
+body.view-only #uploadBar,
+body.view-only .import-area,
+body.view-only #randomFillBtn,
+body.view-only #mobileRandomFillBtn,
+body.view-only #resetDeckBtn,
+body.view-only #mobileResetDeckBtn,
+body.view-only #clearDeckBtn,
+body.view-only #mobileClearDeck,
+body.view-only #shareBtn,
+body.view-only #mobileShareBtn,
+body.view-only #openCreateFactionBtn,
+body.view-only #exportCustomZipBtn,
+body.view-only #importCustomZipBtn,
+body.view-only .deck-remove-btn,
+body.view-only .deck-add-btn,
+body.view-only .card-remove-icon,
+body.view-only .card-mobile-actions,
+body.view-only .card-badge-desktop{display:none !important}
+body.view-only .nation-selector select{pointer-events:none;opacity:.6;cursor:default}
+body.view-only .card-item{cursor:pointer}
+body.view-only .deck-panel{max-height:none;position:sticky;top:16px}
+body.view-only .deck-list{max-height:none}
+body.view-only #returnBar{display:block !important}
+@media (max-width:860px){
+  body.view-only .deck-panel{display:none}
+}
+/* 分享链接 */
+.share-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.share-row input{flex:1;min-width:0}
+.share-opt{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#e9dbbd;margin-bottom:10px}
+.share-opt input[type=checkbox]{accent-color:#c9a53b;width:16px;height:16px;cursor:pointer}
+.share-opt select{width:auto;flex:0 0 auto;padding:.3rem .7rem;font-size:.75rem}
 </style>
 </head>
 <body>
@@ -370,13 +425,17 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
             <button id="mobileExportBtn" class="export-btn">📤 导出代码</button>
             <button id="mobileQrExportBtn" class="gen-img-btn" style="background:#6a5a3a;">📤 导出二维码卡</button>
             <button id="mobileGenImgBtn" class="gen-img-btn">🖼️ 生成图片</button>
+            <button id="mobileShareBtn" class="gen-img-btn" style="background:#5a3c6a;">🔗 分享</button>
         </div></div>
         <div class="stats-header">
           <button class="stats-btn" id="mobileStatsBtn">📊 统计</button>
           <button class="stats-btn" id="mobileRandomFillBtn">🎲 随机填充</button>
         </div>
         <div class="mobile-deck-list" id="mobileDeckList"></div>
-        <button class="clear-deck" id="mobileClearDeck" style="margin-top:12px;">清空</button>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="clear-deck" id="mobileResetDeckBtn" style="display:none;flex:1;background:#3a4a6a;">重置</button>
+          <button class="clear-deck" id="mobileClearDeck" style="flex:1;">清空</button>
+        </div>
     </div>
 
     <div class="builder-main">
@@ -423,13 +482,17 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
             <div class="upload-bar" id="uploadBar" style="display:none;margin:.5rem 0 1rem;">
                 <button class="import-btn" id="uploadCardBtn" style="display:block;width:100%;padding:.7rem 1.8rem;font-size:.9rem;">📤 点击或拖拽图片上传卡牌</button>
             </div>
+            <div class="upload-bar" id="returnBar" style="display:none;margin:.5rem 0 1rem;">
+                <button class="import-btn" id="confirmReturnBtn" style="display:block;width:100%;padding:.7rem 1.8rem;font-size:.9rem;background:#4a6a8a;">✅ 确定并返回</button>
+                <div id="returnHint" style="text-align:center;font-size:.75rem;color:#c9b06b;margin-top:8px;"></div>
+            </div>
 
             <div id="cardContainer" class="card-grid">正在寻找敌人...</div>
             <div class="pagination" id="pagination"></div>
         </div>
 
         <div class="deck-panel" id="deckPanel">
-            <div class="deck-header"><span class="deck-title">📋 卡组</span><button class="clear-deck" id="clearDeckBtn">清空</button></div>
+            <div class="deck-header"><span class="deck-title">📋 卡组</span><span style="display:flex;gap:6px;"><button class="clear-deck" id="resetDeckBtn" style="display:none;background:#3a4a6a;">重置</button><button class="clear-deck" id="clearDeckBtn">清空</button></span></div>
             <div class="nation-selector"><div class="nation-row"><span class="nation-label">主国</span><select id="mainNationSelect"></select></div><div class="nation-row"><span class="nation-label">盟国</span><select id="allyNationSelect"></select></div></div>
             <div id="desktopFactionStats" class="faction-stats"></div>
             <div class="import-area"><div class="import-row">
@@ -442,6 +505,7 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
                 <button id="exportBtn" class="export-btn">📤 导出代码</button>
                 <button id="qrExportBtn" class="gen-img-btn" style="background:#6a5a3a;">📤 导出二维码卡</button>
                 <button id="genImgBtn" class="gen-img-btn">🖼️ 生成图片</button>
+                <button id="shareBtn" class="gen-img-btn" style="background:#5a3c6a;">🔗 分享</button>
             </div></div>
             <div class="stats-header">
               <button class="stats-btn" id="statsBtn">📊 统计</button>
@@ -662,8 +726,13 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
             <button id="uploadConfirmBtn">确认上传</button>
             <button id="uploadCancelBtn">取消</button>
         </div>
-        <div style="margin-top:12px;text-align:center;">
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center;">
             <button class="mini-btn" id="openCreateFactionBtn" style="background:#6a5a3a;color:#ffefbf;font-size:.8rem;padding:.5rem 1.2rem;">＋ 创建自定义阵营</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button class="mini-btn" id="exportCustomZipBtn" style="background:#4a6a8a;color:#f5efdb;font-size:.8rem;padding:.5rem 1.2rem;">📦 导出自定义数据</button>
+                <button class="mini-btn" id="importCustomZipBtn" style="background:#6a8a4a;color:#f5efdb;font-size:.8rem;padding:.5rem 1.2rem;">📥 导入自定义数据</button>
+            </div>
+            <input type="file" id="importCustomZipInput" accept=".zip,application/zip" style="display:none;">
         </div>
     </div>
 </div>
@@ -794,16 +863,86 @@ input:checked+.slider:before{transform:translateX(20px);background-color:#fef0b6
     </div>
 </div>
 
+<!-- 分享模态框 -->
+<div id="shareModal" class="gen-modal">
+  <div class="gen-content" style="max-width:680px;">
+    <div class="gen-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:1.2rem;font-weight:bold;color:#ffefbf;">🔗 分享卡组</div>
+        <span id="shareModalClose" style="font-size:1.8rem;cursor:pointer;color:#e9d49c;">&times;</span>
+      </div>
+      <div class="section-label">链接参数</div>
+      <div class="share-opt">
+        <input type="checkbox" id="shareViewOnly" checked>
+        <label for="shareViewOnly">包含 viewOnly（展示模式，默认开启）</label>
+      </div>
+      <div class="share-opt">
+        <input type="checkbox" id="shareLangToggle">
+        <label for="shareLangToggle">包含 lang（默认卡牌语言）</label>
+        <select id="shareLang" style="display:none;margin-left:6px;"></select>
+      </div>
+      <div class="section-label" style="margin-top:8px;">复制链接</div>
+      <div class="share-row">
+        <input type="text" id="shareLink1" class="import-input" readonly>
+        <button class="mini-btn" data-copy="shareLink1" style="flex-shrink:0;">复制</button>
+      </div>
+      <div class="share-row">
+        <input type="text" id="shareLink2" class="import-input" readonly>
+        <button class="mini-btn" data-copy="shareLink2" style="flex-shrink:0;">复制</button>
+      </div>
+      <div class="kapi-note" style="margin-top:14px;">※ 分享链接不含自定义卡牌与自定义阵营。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 详情模态框（viewOnly） -->
+<div id="cardModal" class="modal">
+  <div class="modal-content" id="modalContent">
+    <span class="modal-close" id="detailModalClose">&times;</span>
+    <div class="modal-left">
+      <div class="modal-img-wrap">
+        <img id="modalImg" class="modal-img" alt="card art">
+      </div>
+      <div style="margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;">
+        <span style="color:#e9dbbd;font-size:.8rem;">版本</span>
+        <select id="modalVersionSelect" class="version-select"></select>
+      </div>
+      <div class="lang-switch" id="modalLangSwitch"></div>
+      <div class="modal-actions">
+        <button class="action-btn" id="saveImgBtn">💾 保存图片</button>
+        <button class="action-btn" id="copyLinkBtn">🔗 复制链接</button>
+      </div>
+    </div>
+    <div class="modal-right">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="modalFactionIcon"></span>
+        <h2 id="modalName" style="font-size:1.3rem;margin:0;"></h2>
+      </div>
+      <div class="detail-line"><span id="modalFaction"></span> | <span id="modalType"></span> | <span id="modalRarity"></span></div>
+      <div id="modalCostDefense" class="badge-stat"></div>
+      <div class="detail-line"><strong>📜 卡牌文本</strong><br><span id="modalText" style="white-space:pre-line;"></span></div>
+      <div class="detail-line"><strong>✨ 词条</strong> <span id="modalAttributes"></span></div>
+      <div class="detail-line"><strong>📦 扩展包</strong> <span id="modalSet"></span></div>
+      <div class="detail-line"><strong>🌐 cardId</strong> <span id="modalCardId"></span></div>
+      <div class="detail-line"><strong>🔧 导入代码</strong> <span id="modalImportId"></span></div>
+      <div class="related-section" id="relatedSection">
+        <div class="related-section-title">🔗 关联卡牌</div>
+        <div id="relatedContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ==================== 版本与常量 ====================
-const VERSION=54;
+const VERSION=55;
 const DEFAULT_VERSION=`v${VERSION}`;
 function generateVersionList(){const a=[];for(let i=0;i<=9+VERSION%10;i++)a.push(`v${VERSION-i}`);return a;}
 const AVAILABLE_VERSIONS=generateVersionList();
 
 const attrTranslation={"blitz":"闪击","fury":"奋战","smokescreen":"烟幕","pincer":"钳击","salvage":"收缴","guard":"守护","heavyArmor1":"重甲 1","heavyArmor2":"重甲 2","heavyArmor3":"重甲 3","alpine":"山地","mobilize":"动员","covert":"隐蔽","shock":"冲击","bond":"协力","ambush":"伏击","intel1":"情报 1","intel2":"情报 2","intel3":"情报 3"};
-const setTranslation={"Base":"基础","Allegiance":"忠诚","Breakthrough":"突破","Legions":"军团","WorldAtWar":"世纪大战","TheatersOfWar":"战区","BrothersInArms":"战友","WinterWar":"冬季战争","CovertOps":"秘密行动","BloodAndIron":"铁与血","NavalWarfare":"海战","Homefront":"国土阵线","OceaniaStorm":"澳新风暴"};
-const setIconMap={"Base":"https://www.datocms-assets.com/120590/1732572097-set-icon-base.svg","Allegiance":"https://www.datocms-assets.com/120590/1732572215-set-icon-allegiance.svg","Breakthrough":"https://www.datocms-assets.com/120590/1732572199-set-icon-breakthrough.svg","Legions":"https://www.datocms-assets.com/120590/1732572188-set-icon-legions.svg","WorldAtWar":"https://www.datocms-assets.com/120590/1732572859-set-icon-world.png","TheatersOfWar":"https://www.datocms-assets.com/120590/1732572178-set-icon-theaters.svg","BrothersInArms":"https://www.datocms-assets.com/120590/1732573000-set-icon-brothers.png","WinterWar":"https://www.datocms-assets.com/120590/1732572120-set-icon-winter.svg","CovertOps":"https://www.datocms-assets.com/120590/1732572110-set-icon-covert.svg","BloodAndIron":"https://www.datocms-assets.com/120590/1732573199-set-icon-blood.svg","NavalWarfare":"https://www.datocms-assets.com/120590/1750348798-naval-warfare.svg","Homefront":"https://www.datocms-assets.com/120590/1763718716-homefront.svg","OceaniaStorm":"https://www.datocms-assets.com/120590/1780567349-oceania_storm_set-icon.svg"};
+const setTranslation={"Base":"基础","Allegiance":"忠诚","Breakthrough":"突破","Legions":"军团","WorldAtWar":"世纪大战","TheatersOfWar":"战区","BrothersInArms":"战友","WinterWar":"冬季战争","CovertOps":"秘密行动","BloodAndIron":"铁与血","NavalWarfare":"海战","Homefront":"国土阵线","OceaniaStorm":"澳新风暴","CallToArms":"战火号召"};
+const setIconMap={"Base":"https://www.datocms-assets.com/120590/1732572097-set-icon-base.svg","Allegiance":"https://www.datocms-assets.com/120590/1732572215-set-icon-allegiance.svg","Breakthrough":"https://www.datocms-assets.com/120590/1732572199-set-icon-breakthrough.svg","Legions":"https://www.datocms-assets.com/120590/1732572188-set-icon-legions.svg","WorldAtWar":"https://www.datocms-assets.com/120590/1732572859-set-icon-world.png","TheatersOfWar":"https://www.datocms-assets.com/120590/1732572178-set-icon-theaters.svg","BrothersInArms":"https://www.datocms-assets.com/120590/1732573000-set-icon-brothers.png","WinterWar":"https://www.datocms-assets.com/120590/1732572120-set-icon-winter.svg","CovertOps":"https://www.datocms-assets.com/120590/1732572110-set-icon-covert.svg","BloodAndIron":"https://www.datocms-assets.com/120590/1732573199-set-icon-blood.svg","NavalWarfare":"https://www.datocms-assets.com/120590/1750348798-naval-warfare.svg","Homefront":"https://www.datocms-assets.com/120590/1763718716-homefront.svg","OceaniaStorm":"https://www.datocms-assets.com/120590/1780567349-oceania_storm_set-icon.svg","CallToArms":"https://www.datocms-assets.com/120590/1796728017-call-to-arms.svg"};
 
 const typeNameMap={"infantry":"步兵","tank":"坦克","fighter":"战斗机","bomber":"轰炸机","artillery":"炮兵","order":"指令","countermeasure":"反制"};
 const unitTypes=["infantry","tank","fighter","bomber","artillery"];
@@ -829,7 +968,7 @@ const SEARCH_LANGS=["zh-Hans","zh-Hant","en-EN","ja-JP","ko-KR","ru-RU","de-DE",
 const PERMANENT_POOL_NAME_COLOR="#a8e6a0";
 
 // ==================== 自定义阵营 ====================
-let customFactions=[]; // {id,name,color,iconData,iconFit}
+let customFactions=[];
 
 function getFactionName(faction){
   if(!faction) return '';
@@ -860,6 +999,21 @@ function getAllFactionIds(){
   return [...allNationOptions, ...customFactions.map(f=>f.id), 'neutral'];
 }
 
+// ==================== URL 参数 ====================
+let urlParams={deckCode:null,returnUrl:null,field:'deckCode',limit:null,viewOnly:false,lang:null};
+let initialDeckCode=null;
+let returnMode=false;
+let viewOnlyMode=false;
+
+const LANG_LIST=[
+  {code:'zh-Hans',label:'简体中文'},{code:'zh-Hant',label:'繁體中文'},
+  {code:'en-EN',label:'English'},{code:'fr-FR',label:'Français'},
+  {code:'de-DE',label:'Deutsch'},{code:'pl-PL',label:'Polski'},
+  {code:'pt-BR',label:'Português'},{code:'ru-RU',label:'Pусский'},
+  {code:'it-IT',label:'Italiano'},{code:'es-ES',label:'Español'},
+  {code:'ko-KR',label:'한국어'},{code:'ja-JP',label:'日本語'}
+];
+
 // ==================== 全局状态 ====================
 let allCards=[],filteredCards=[],deckMap=new Map();
 let currentPage=1,PAGE_SIZE=20;
@@ -875,14 +1029,10 @@ let pdfBackData=null;
 let uploadImageData=null;
 let uploadSource='file';
 
-const languages=[
-  {code:'zh-Hans',label:'简体中文',flag:'🇨🇳'},{code:'zh-Hant',label:'繁體中文',flag:'🇨🇳'},
-  {code:'en-EN',label:'English',flag:'🇺🇸'},{code:'fr-FR',label:'Français',flag:'🇫🇷'},
-  {code:'de-DE',label:'Deutsch',flag:'🇩🇪'},{code:'pl-PL',label:'Polski',flag:'🇵🇱'},
-  {code:'pt-BR',label:'Português',flag:'🇧🇷'},{code:'ru-RU',label:'Pусский',flag:'🇷🇺'},
-  {code:'it-IT',label:'Italiano',flag:'🇮🇹'},{code:'es-ES',label:'Español',flag:'🇪🇸'},
-  {code:'ko-KR',label:'한국어',flag:'🇰🇷'},{code:'ja-JP',label:'日本語',flag:'🇯🇵'}
-];
+// 详情模态框状态
+let currentModalCard=null,currentModalLang='zh-Hans',currentModalVersion=DEFAULT_VERSION;
+
+const languages=LANG_LIST.map(l=>({code:l.code,label:l.label,flag:''}));
 
 // ==================== 工具函数 ====================
 function getCardImageUrl(imgName,lang,version,quality){
@@ -902,55 +1052,41 @@ function chipColorStyle(color){if(!color)return '';return ` style="--chip-color:
 function lightenColor(hex,amt){amt=amt===undefined?0.5:amt;if(!hex)return '#ffffff';const c=hex.replace('#','');if(c.length!==6)return hex;const r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);const f=v=>Math.round(v+(255-v)*amt);return `rgb(${f(r)}, ${f(g)}, ${f(b)})`;}
 
 let effectiveSetsCache = new Map();
-
-function getEffectiveSets(card) {
-    if (!card) return new Set();
-    if (effectiveSetsCache.has(card.cardId)) {
-        return effectiveSetsCache.get(card.cardId);
-    }
-    const result = computeEffectiveSets(card, new Set());
-    effectiveSetsCache.set(card.cardId, result);
+function getEffectiveSets(card){
+    if(!card) return new Set();
+    if(effectiveSetsCache.has(card.cardId)) return effectiveSetsCache.get(card.cardId);
+    const result=computeEffectiveSets(card,new Set());
+    effectiveSetsCache.set(card.cardId,result);
     return result;
 }
-
-function computeEffectiveSets(card, visited) {
-    // 环检测：本路径无法确定扩展包，返回空集（由调用方决定回退）
-    if (visited.has(card.cardId)) return new Set();
+function computeEffectiveSets(card,visited){
+    if(visited.has(card.cardId)) return new Set();
     visited.add(card.cardId);
-
-    if (card.setName === "OnlySpawnable") {
-        const parents = parentOfMap[card.cardId] || [];
-        const result = new Set();
-        for (let pid of parents) {
-            const p = cardIndex[pid];
-            if (!p) continue;
-            // 每个父卡分支独立 visited 副本，避免互相污染
-            const es = computeEffectiveSets(p, new Set(visited));
-            for (const s of es) {
-                if (s !== "OnlySpawnable" && s !== "Special") result.add(s);
-            }
+    if(card.setName==="OnlySpawnable"){
+        const parents=parentOfMap[card.cardId]||[];
+        const result=new Set();
+        for(let pid of parents){
+            const p=cardIndex[pid];
+            if(!p) continue;
+            const es=computeEffectiveSets(p,new Set(visited));
+            for(const s of es){if(s!=="OnlySpawnable"&&s!=="Special") result.add(s);}
         }
-        if (result.size === 0) result.add("OnlySpawnable");
+        if(result.size===0) result.add("OnlySpawnable");
         return result;
     }
-
-    if (card.setName === "Special") {
-        // 老兵的原版不可能是老兵，但保留递归以防数据异常/未来扩展
-        const originalId = becomesVeteranMap[card.cardId];
-        if (originalId) {
-            const original = cardIndex[originalId];
-            if (original) {
-                const es = computeEffectiveSets(original, new Set(visited));
-                const filtered = new Set();
-                for (const s of es) {
-                    if (s !== "OnlySpawnable" && s !== "Special") filtered.add(s);
-                }
-                if (filtered.size > 0) return filtered;
+    if(card.setName==="Special"){
+        const originalId=becomesVeteranMap[card.cardId];
+        if(originalId){
+            const original=cardIndex[originalId];
+            if(original){
+                const es=computeEffectiveSets(original,new Set(visited));
+                const filtered=new Set();
+                for(const s of es){if(s!=="OnlySpawnable"&&s!=="Special") filtered.add(s);}
+                if(filtered.size>0) return filtered;
             }
         }
         return new Set(["Special"]);
     }
-
     return new Set([card.setName]);
 }
 
@@ -1002,7 +1138,7 @@ function buildSearchRegex(pattern,strict){
 }
 function matchSearchCondition(card,mode,pattern,strict){
   const texts=getSearchTexts(card,mode);
-  if(pattern===''){return texts.every(t=>t.trim()==='');}
+  if(pattern==='') return texts.every(t=>t.trim()==='');
   if(texts.every(t=>t.length===0)) return false;
   const re=buildSearchRegex(pattern,strict);
   if(!re) return true;
@@ -1068,8 +1204,399 @@ function getMatchedLang(card,query,strict){
   return null;
 }
 
+// ==================== URL 参数处理 ====================
+function parseUrlParams(){
+  const p=new URLSearchParams(location.search);
+  urlParams.deckCode=p.get('deckCode');
+  urlParams.returnUrl=p.get('returnUrl');
+  const f=p.get('field');
+  urlParams.field=(f&&/^[A-Za-z0-9_\-]+$/.test(f))?f:'deckCode';
+  const lim=p.get('limit');
+  urlParams.limit=(lim===null||lim==='')?null:parseInt(lim,10);
+  const vo=p.get('viewOnly');
+  urlParams.viewOnly=(vo==='1'||vo==='true'||vo==='');
+  const lg=p.get('lang');
+  urlParams.lang=(lg&&LANG_LIST.some(l=>l.code===lg))?lg:null;
+}
+
+function getDisplayLangFallback(){
+  return urlParams.lang||'zh-Hans';
+}
+
+function loadDeckFromParsed({mainFaction,allyFaction,cardEntries}){
+  deckMap.clear();cardVersionMap.clear();cardCostMap.clear();cardStarMap.clear();
+  mainNation=mainFaction;allyNation=allyFaction;
+  refreshNationSelectors();
+  for(const {card,count} of cardEntries){
+    if(count<=0) continue;
+    deckMap.set(card.id,{card,count});
+    if(!cardVersionMap.has(card.cardId)&&!card.isCustom) cardVersionMap.set(card.cardId,DEFAULT_VERSION);
+    if(!cardCostMap.has(card.cardId)) cardCostMap.set(card.cardId,card.card);
+    if(!cardStarMap.has(card.cardId)) cardStarMap.set(card.cardId,false);
+  }
+  updateAllDecksUI();renderCards();updateFactionStats();
+}
+
+function applyUrlParams(){
+  if(urlParams.limit===null||isNaN(urlParams.limit)||![0,1,2].includes(urlParams.limit)){
+    urlParams.limit=urlParams.returnUrl?2:0;
+  }
+  // 先尝试解析 deckCode
+  let parsedOk=false;
+  if(urlParams.deckCode){
+    try{
+      const parsed=parseDeckCode(urlParams.deckCode);
+      // 手动装载（静默）
+      deckMap.clear();cardVersionMap.clear();cardCostMap.clear();cardStarMap.clear();
+      mainNation=parsed.mainFaction;allyNation=parsed.allyFaction;
+      refreshNationSelectors();
+      for(const {card,count} of parsed.cardEntries){
+        if(count<=0) continue;
+        deckMap.set(card.id,{card,count});
+        if(!cardVersionMap.has(card.cardId)&&!card.isCustom) cardVersionMap.set(card.cardId,DEFAULT_VERSION);
+        if(!cardCostMap.has(card.cardId)) cardCostMap.set(card.cardId,card.cost);
+        if(!cardStarMap.has(card.cardId)) cardStarMap.set(card.cardId,false);
+      }
+      initialDeckCode=urlParams.deckCode;
+      parsedOk=true;
+      const rb1=document.getElementById('resetDeckBtn');
+      const rb2=document.getElementById('mobileResetDeckBtn');
+      if(rb1) rb1.style.display='inline-block';
+      if(rb2) rb2.style.display='block';
+    }catch(e){
+      console.warn('URL deckCode 解析失败:',e);
+      setTimeout(()=>alert('URL 卡组代码解析失败：'+e.message),150);
+    }
+  }
+
+  // viewOnly
+  if(urlParams.viewOnly){
+    if(parsedOk){
+      viewOnlyMode=true;
+      document.body.classList.add('view-only');
+    }else{
+      setTimeout(()=>alert('viewOnly 模式需要有效的 deckCode，已降级为普通模式'),150);
+    }
+  }
+
+  // returnUrl
+  if(urlParams.returnUrl){
+    returnMode=true;
+    const ub=document.getElementById('uploadBar');
+    if(ub) ub.style.display='none';
+    const rb=document.getElementById('returnBar');
+    if(rb) rb.style.display='block';
+    document.querySelectorAll('.filter-chip[data-filter="status"][data-val="custom"]').forEach(el=>{el.style.display='none';});
+    const ofb=document.getElementById('openCreateFactionBtn');if(ofb) ofb.style.display='none';
+    const ezb=document.getElementById('exportCustomZipBtn');if(ezb) ezb.style.display='none';
+    const izb=document.getElementById('importCustomZipBtn');if(izb) izb.style.display='none';
+  }
+
+  // lang 应用到生成图片默认语言
+  if(urlParams.lang){
+    const langSel=document.getElementById('imgLang');
+    if(langSel) langSel.value=urlParams.lang;
+  }
+
+  // 刷新 UI
+  updateAllDecksUI();
+  renderCards();
+  updateFactionStats();
+  updateReturnHint();
+  if(!viewOnlyMode){
+    applyFilters();
+  } else {
+    // viewOnly 下网格只展示卡组
+    renderCards();
+    renderPagination();
+  }
+}
+
+function validateStandardDeck(main,ally){
+  const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
+  if(total!==39) return {ok:false,reason:`卡牌数量必须为 39 张（当前 ${total} 张）`};
+  const sameNation=(main===ally);
+  let allyCount=0;
+  for(const {card,count} of deckMap.values()){
+    if(card.isSpawn||card.isVeteranSet) return {ok:false,reason:`包含衍生/老兵卡：${getDisplayTitle(card)}`};
+    if(card.isCustom) return {ok:false,reason:`包含自定义卡：${getDisplayTitle(card)}`};
+    const eff=getCardEffectiveFaction(card);
+    if(sameNation){
+      if(eff!==main) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国`};
+    }else{
+      if(eff!==main&&eff!==ally) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国或盟国`};
+    }
+    const maxQ=getMaxQuantity(card.rarity);
+    if(count>maxQ) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 数量 ${count} 超过上限 ${maxQ}`};
+    if(!sameNation&&eff===ally){
+      allyCount+=count;
+      if(card.rarity==='Elite') return {ok:false,reason:`盟国卡牌 ${getDisplayTitle(card)} 不能是精英`};
+    }
+  }
+  if(!sameNation&&allyCount>12) return {ok:false,reason:`盟国卡牌总数 ${allyCount} 超过12张`};
+  return {ok:true,reason:''};
+}
+
+function checkLimit(limit){
+  if(!limit||limit===0) return {ok:true,reason:''};
+  const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
+  if(limit===1){
+    for(const {card} of deckMap.values()){
+      if(card.isSpawn||card.isVeteranSet||card.isCustom){
+        return {ok:false,reason:`卡组包含不可使用的卡牌：${getDisplayTitle(card)}`};
+      }
+    }
+    if(total!==39) return {ok:false,reason:`卡牌数量必须为 39 张（当前 ${total} 张）`};
+    return {ok:true,reason:''};
+  }
+  return validateStandardDeck(mainNation,allyNation);
+}
+
+function updateReturnHint(){
+  const hint=document.getElementById('returnHint');
+  if(!hint||!returnMode) return;
+  const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
+  if(urlParams.limit===1){
+    hint.textContent=`当前 ${total} / 39 张`;
+    hint.style.color=total===39?'#8fdf8f':'#c9b06b';
+  }else if(urlParams.limit===2){
+    const chk=checkLimit(2);
+    hint.textContent=chk.ok?'符合标准卡组规则':`不符合：${chk.reason}`;
+    hint.style.color=chk.ok?'#8fdf8f':'#ff9999';
+  }else{
+    hint.textContent=`当前 ${total} 张（无限制）`;
+    hint.style.color='#c9b06b';
+  }
+}
+
+function doReturn(){
+  if(hasCustomNation()){alert('卡组包含自定义阵营，无法返回');return;}
+  for(const {card} of deckMap.values()){
+    if(card.isCustom&&!card.importId){alert('卡组包含纯自定义卡牌，无法返回');return;}
+  }
+  const chk=checkLimit(urlParams.limit);
+  if(!chk.ok){alert('卡组不符合要求：\n'+chk.reason);return;}
+  const code=exportDeckCode();
+  if(!code) return;
+  try{
+    const u=new URL(urlParams.returnUrl,location.href);
+    u.searchParams.set(urlParams.field,code);
+    location.href=u.toString();
+  }catch(e){
+    const sep=urlParams.returnUrl.includes('?')?'&':'?';
+    location.href=urlParams.returnUrl+sep+encodeURIComponent(urlParams.field)+'='+encodeURIComponent(code);
+  }
+}
+
+// ==================== 分享 ====================
+function buildShareLinks(){
+  const code=exportDeckCode();
+  if(!code) return null;
+  const base1='https://craftsoul.github.io/kards-image-tool/builder.html';
+  const base2='https://karsenal.netlify.app/builder';
+  const voToggle=document.getElementById('shareViewOnly');
+  const lgToggle=document.getElementById('shareLangToggle');
+  const lgSel=document.getElementById('shareLang');
+  const params=new URLSearchParams();
+  params.set('deckCode',code);
+  if(voToggle&&voToggle.checked) params.set('viewOnly','1');
+  if(lgToggle&&lgToggle.checked&&lgSel&&lgSel.value) params.set('lang',lgSel.value);
+  const qs=params.toString();
+  return {link1:`${base1}?${qs}`,link2:`${base2}?${qs}`};
+}
+
+function refreshShareLinks(){
+  const res=buildShareLinks();
+  if(!res) return;
+  document.getElementById('shareLink1').value=res.link1;
+  document.getElementById('shareLink2').value=res.link2;
+}
+
+function openShareModal(){
+  if(hasCustomNation()){alert('卡组包含自定义阵营，无法分享');return;}
+  for(const {card} of deckMap.values()){
+    if(card.isCustom&&!card.importId){alert('卡组包含纯自定义卡牌，无法分享');return;}
+  }
+  const code=exportDeckCode();
+  if(!code) return;
+  refreshShareLinks();
+  document.getElementById('shareModal').style.display='flex';
+}
+
+// ==================== ZIP 导入导出 ====================
+function getDataUrlExt(dataUrl){
+  const m=/^data:image\/([a-zA-Z0-9+.\-]+)[;,]/i.exec(dataUrl||'');
+  if(!m) return 'png';
+  let e=m[1].toLowerCase();
+  if(e==='jpeg') e='jpg';
+  if(e==='svg+xml') e='svg';
+  if(!/^[a-z0-9]+$/.test(e)) e='png';
+  return e;
+}
+function getDataUrlBase64(dataUrl){
+  const i=(dataUrl||'').indexOf(',');
+  return i>=0?dataUrl.substring(i+1):'';
+}
+function getMimeFromExt(ext){
+  if(ext==='jpg'||ext==='jpeg') return 'image/jpeg';
+  if(ext==='svg') return 'image/svg+xml';
+  return `image/${ext}`;
+}
+
+async function exportCustomZip(){
+  if(!window.JSZip){alert('ZIP 库未加载');return;}
+  const customCards=[];
+  const seen=new Set();
+  for(const c of allCards){
+    if(!c.isCustom||!c.imageData) continue;
+    if(seen.has(c.cardId)) continue;
+    seen.add(c.cardId);
+    customCards.push(c);
+  }
+  if(customFactions.length===0&&customCards.length===0){alert('没有自定义数据可导出');return;}
+  const zip=new JSZip();
+  const manifest={version:1,factions:[],cards:[]};
+  for(const f of customFactions){
+    if(!f.iconData) continue;
+    const ext=getDataUrlExt(f.iconData);
+    const fname=`factions/${f.id}.${ext}`;
+    zip.file(fname,getDataUrlBase64(f.iconData),{base64:true});
+    manifest.factions.push({id:f.id,name:f.name,color:f.color,iconFit:f.iconFit,iconFile:fname});
+  }
+  for(const c of customCards){
+    const ext=getDataUrlExt(c.imageData);
+    const fname=`cards/${c.cardId}.${ext}`;
+    zip.file(fname,getDataUrlBase64(c.imageData),{base64:true});
+    manifest.cards.push({cardId:c.cardId,name:c.titleZh,faction:c.faction,type:c.type,rarity:c.rarity,cost:c.cost,imageFit:c.imageFit,imageFile:fname});
+  }
+  zip.file('manifest.json',JSON.stringify(manifest,null,2));
+  try{
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`kards_custom_${new Date().toISOString().slice(0,10)}.zip`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){alert('导出失败：'+e.message);}
+}
+
+async function importCustomZip(file){
+  if(!window.JSZip){alert('ZIP 库未加载');return;}
+  try{
+    const zip=await JSZip.loadAsync(file);
+    const mf=zip.file('manifest.json');
+    if(!mf) throw new Error('缺少 manifest.json');
+    const manifest=JSON.parse(await mf.async('string'));
+    let fCount=0,cCount=0;
+    for(const f of manifest.factions||[]){
+      let iconData='';
+      if(f.iconFile){
+        const zf=zip.file(f.iconFile);
+        if(zf){
+          const b64=await zf.async('base64');
+          const ext=f.iconFile.split('.').pop().toLowerCase();
+          iconData=`data:${getMimeFromExt(ext)};base64,${b64}`;
+        }
+      }
+      const idx=customFactions.findIndex(x=>x.id===f.id);
+      const item={id:f.id,name:f.name,color:f.color||'#c9a53b',iconData,iconFit:f.iconFit||'cover'};
+      if(idx>=0) customFactions[idx]=item;
+      else customFactions.push(item);
+      fCount++;
+    }
+    for(const c of manifest.cards||[]){
+      let imageData='';
+      if(c.imageFile){
+        const zf=zip.file(c.imageFile);
+        if(zf){
+          const b64=await zf.async('base64');
+          const ext=c.imageFile.split('.').pop().toLowerCase();
+          imageData=`data:${getMimeFromExt(ext)};base64,${b64}`;
+        }
+      }
+      const existing=allCards.find(x=>x.cardId===c.cardId);
+      if(existing){
+        if(imageData) existing.imageData=imageData;
+        existing.imageFit=c.imageFit||'cover';
+        existing.isCustom=true;
+      }else{
+        const newCard={
+          id:allCards.length,cardId:c.cardId,importId:'',titleZh:c.name||c.cardId,text_zh:'',textMap:{},titleMap:{},
+          faction:c.faction,type:c.type,rarity:c.rarity,cost:c.cost,
+          attack:undefined,defense:undefined,operationCost:undefined,
+          attributes:[],setName:'自定义',image:'',reserved:false,isSpawn:false,isVeteranSet:false,
+          canCreate:[],rawJson:{},isCustom:true,imageData:imageData,imageFit:c.imageFit||'cover',
+          _index:0,exile:'',permanentPool:false
+        };
+        allCards.unshift(newCard);
+        cardIndex[c.cardId]=newCard;
+      }
+      cCount++;
+    }
+    allCards.forEach((c,i)=>c._index=i);
+    effectiveSetsCache=new Map();
+    renderFactionFilters();
+    populateUploadFactionSelect();
+    refreshNationSelectors();
+    updateAllDecksUI();
+    updateFactionStats();
+    applyFilters();
+    alert(`导入完成：${fCount} 个阵营，${cCount} 张卡牌`);
+  }catch(e){
+    console.error(e);
+    alert('导入失败：'+e.message);
+  }
+}
+
+function bindUrlFeatureEvents(){
+  document.getElementById('resetDeckBtn')?.addEventListener('click',()=>{
+    if(!initialDeckCode) return;
+    try{loadDeckFromParsed(parseDeckCode(initialDeckCode));}catch(e){alert('重置失败：'+e.message);}
+  });
+  document.getElementById('mobileResetDeckBtn')?.addEventListener('click',()=>{
+    if(!initialDeckCode) return;
+    try{loadDeckFromParsed(parseDeckCode(initialDeckCode));}catch(e){alert('重置失败：'+e.message);}
+  });
+  document.getElementById('confirmReturnBtn')?.addEventListener('click',doReturn);
+  document.getElementById('shareBtn')?.addEventListener('click',openShareModal);
+  document.getElementById('mobileShareBtn')?.addEventListener('click',openShareModal);
+  document.getElementById('shareModalClose')?.addEventListener('click',()=>{document.getElementById('shareModal').style.display='none';});
+  document.getElementById('shareModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('shareModal'))document.getElementById('shareModal').style.display='none';});
+  document.querySelectorAll('[data-copy]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const el=document.getElementById(btn.dataset.copy);
+      if(el&&el.value) await copyToClipboard(el.value);
+    });
+  });
+  // 分享参数勾选
+  const lgToggle=document.getElementById('shareLangToggle');
+  const lgSel=document.getElementById('shareLang');
+  if(lgSel){
+    lgSel.innerHTML=LANG_LIST.map(l=>`<option value="${l.code}"${l.code===(urlParams.lang||'zh-Hans')?' selected':''}>${l.label}</option>`).join('');
+  }
+  if(lgToggle){
+    lgToggle.addEventListener('change',()=>{
+      if(lgSel) lgSel.style.display=lgToggle.checked?'inline-block':'none';
+      refreshShareLinks();
+    });
+  }
+  document.getElementById('shareViewOnly')?.addEventListener('change',refreshShareLinks);
+  if(lgSel) lgSel.addEventListener('change',refreshShareLinks);
+  // ZIP
+  document.getElementById('exportCustomZipBtn')?.addEventListener('click',exportCustomZip);
+  document.getElementById('importCustomZipBtn')?.addEventListener('click',()=>{
+    document.getElementById('importCustomZipInput')?.click();
+  });
+  document.getElementById('importCustomZipInput')?.addEventListener('change',async function(){
+    if(!this.files||!this.files[0]) return;
+    await importCustomZip(this.files[0]);
+    this.value='';
+  });
+}
+
 // ==================== 数据加载 ====================
 async function loadData(){
+  parseUrlParams();
   try{
     const res=await fetch('data.json');
     if(!res.ok) throw new Error("data.json failed");
@@ -1103,11 +1630,13 @@ async function loadData(){
       }
     }
     initAllFilters();bindFilterEvents();bindDeckEvents();bindGenModalEvents();bindUploadEvents();bindPdfEvents();setupDragUpload();setupCustomFactionEvents();
-    effectiveSetsCache = new Map();
+    effectiveSetsCache=new Map();
     applyFilters();updateFactionStats();
     renderDeckList('deckListContainer');renderDeckList('mobileDeckList');
     document.getElementById('uploadBar').style.display='block';
     refreshNationSelectors();
+    applyUrlParams();
+    bindDetailModal();
   }catch(e){
     console.error(e);
     document.getElementById('cardContainer').innerHTML='<div>❌ 数据加载失败</div>';
@@ -1118,9 +1647,7 @@ async function loadData(){
 function initAllFilters(){
   const sc=document.getElementById('statusMultiContainer');
   sc.innerHTML=STATIC_STATUSES.map(s=>`<div class="filter-chip" data-filter="status" data-val="${s.val}">${s.label}</div>`).join('');
-
   renderFactionFilters();
-
   const tc=document.getElementById('typeMultiContainer');
   tc.innerHTML=Object.keys(typeNameMap).map(t=>`<div class="filter-chip" data-filter="type" data-val="${t}"${chipColorStyle(TYPE_COLOR[t])}>${typeNameMap[t]}</div>`).join('');
   const cc=document.getElementById('costMultiContainer');
@@ -1134,14 +1661,11 @@ function initAllFilters(){
   ac.innerHTML=htmlA;
   const setC=document.getElementById('setMultiContainer');
   setC.innerHTML=Object.keys(setTranslation).map(s=>{const icon=setIconMap[s]||'';return `<div class="filter-chip" data-filter="set" data-val="${s}">${icon?`<img src="${icon}" width="18" height="18" onerror="this.style.display='none'">`:''} ${setTranslation[s]}</div>`;}).join('');
-
   const langSel=document.getElementById('imgLang');
-  langSel.innerHTML=languages.map(l=>`<option value="${l.code}">${l.flag} ${l.label}</option>`).join('');
-  langSel.value='zh-Hans';
-
+  langSel.innerHTML=LANG_LIST.map(l=>`<option value="${l.code}">${l.label}</option>`).join('');
+  langSel.value=urlParams.lang||'zh-Hans';
   populateUploadFactionSelect();
   refreshNationSelectors();
-
   const setAllSel=document.getElementById('setAllVersionSelect');
   setAllSel.innerHTML=AVAILABLE_VERSIONS.map(v=>`<option value="${v}"${v===DEFAULT_VERSION?' selected':''}>${v.toUpperCase()}</option>`).join('');
 }
@@ -1196,7 +1720,6 @@ function bindFilterEvents(){
   si.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('searchSuggest').classList.remove('show');});
   document.getElementById('strictSearch').addEventListener('change',function(){strictSearch=this.checked;applyFilters();});
   ['attackExact','defenseExact','opExact'].forEach(id=>document.getElementById(id).addEventListener('input',applyFilters));
-
   document.querySelectorAll('.reset-chip').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.stopPropagation();
@@ -1295,24 +1818,23 @@ function groupAttributes(set){
 }
 function filterCardsLogic(){
   let res=[...allCards];
+  if(urlParams.limit===1){
+    res=res.filter(c=>!c.isSpawn&&!c.isVeteranSet&&!c.isCustom);
+  }
   const query=document.getElementById('searchInput').value;
   const hasQuery=query.trim().length>0;
   if(hasQuery) res=res.filter(c=>searchCardMatch(c,query,strictSearch));
-
   cardDisplayLang.clear();
   if(hasQuery){for(const c of res){const lang=getMatchedLang(c,query,strictSearch);if(lang)cardDisplayLang.set(c.cardId,lang);}}
-
   if(whiteboardMode){res=res.filter(c=>getRealAttrs(c).length===0);}
   else if(selectedFilters.attributes.size){
     if(attrInvert){res=res.filter(c=>{const a=c.attributes||[];return ![...selectedFilters.attributes].some(x=>a.includes(x));});}
     else{const groups=groupAttributes(selectedFilters.attributes);res=res.filter(c=>{const a=c.attributes||[];return groups.every(g=>g.some(x=>a.includes(x)));});}
   }
-
   if(exileOnly){
     if(attrInvert) res=res.filter(c=>!c.exile);
     else res=res.filter(c=>!!c.exile);
   }
-
   if(selectedFilters.statuses.size){
     res=res.filter(c=>{
       for(const s of selectedFilters.statuses){
@@ -1326,20 +1848,13 @@ function filterCardsLogic(){
       return false;
     });
   }
-
   if(selectedFilters.factions.size) res=res.filter(c=>selectedFilters.factions.has(c.faction)||(c.exile&&selectedFilters.factions.has(c.exile)));
   if(selectedFilters.types.size) res=res.filter(c=>selectedFilters.types.has(c.type));
   if(selectedFilters.costs.size) res=res.filter(c=>{for(const cv of selectedFilters.costs){if(cv==='7+'&&c.cost>=7)return true;if(cv!=='7+'&&c.cost===parseInt(cv))return true;}return false;});
   if(selectedFilters.rarities.size) res=res.filter(c=>selectedFilters.rarities.has(c.rarity));
-  if (selectedFilters.sets.size) {
-    res = res.filter(c => {
-        const effSets = getEffectiveSets(c);
-        for (const s of effSets) {
-            if (selectedFilters.sets.has(s)) return true;
-        }
-        return false;
-    });
-}
+  if(selectedFilters.sets.size){
+    res=res.filter(c=>{const effSets=getEffectiveSets(c);for(const s of effSets){if(selectedFilters.sets.has(s)) return true;}return false;});
+  }
   const selTypes=[...selectedFilters.types];
   const onlyUnits=selTypes.length>0&&selTypes.every(t=>unitTypes.includes(t));
   const statsArea=document.getElementById('statsArea');
@@ -1355,11 +1870,20 @@ function filterCardsLogic(){
   } else statsArea.style.display='none';
   return res;
 }
-function applyFilters(){filteredCards=filterCardsLogic();currentPage=1;renderCards();renderPagination();}
+function applyFilters(){
+  if(viewOnlyMode){renderCards();renderPagination();return;}
+  filteredCards=filterCardsLogic();currentPage=1;renderCards();renderPagination();
+}
 
 // ==================== 渲染 ====================
-function getDisplayLang(card){return cardDisplayLang.get(card.cardId)||'zh-Hans';}
-function getDisplayTitle(card){const lang=getDisplayLang(card);if(card.titleMap&&card.titleMap[lang])return card.titleMap[lang];return card.titleZh;}
+function getDisplayLang(card){
+  return cardDisplayLang.get(card.cardId)||urlParams.lang||'zh-Hans';
+}
+function getDisplayTitle(card){
+  const lang=getDisplayLang(card);
+  if(card.titleMap&&card.titleMap[lang])return card.titleMap[lang];
+  return card.titleZh;
+}
 
 function buildExileTag(card){
   if(!card.exile) return '';
@@ -1370,6 +1894,46 @@ function buildExileTag(card){
 }
 
 function renderCards(){
+  // viewOnly：只展示 deckMap 中的卡（去重+计数）
+  if(viewOnlyMode){
+    const container=document.getElementById('cardContainer');
+    const entries=Array.from(deckMap.values());
+    if(!entries.length){
+      container.innerHTML='<div style="color:#e9dbbd;padding:2rem 0;text-align:center;">卡组为空</div>';
+      return;
+    }
+    entries.sort((a,b)=>(a.card._index||0)-(b.card._index||0));
+    const total=entries.length;
+    const start=(currentPage-1)*PAGE_SIZE;
+    const pageEntries=entries.slice(start,start+PAGE_SIZE);
+    container.innerHTML=pageEntries.map(entry=>{
+      const card=entry.card;
+      const qty=entry.count;
+      const borderCol=getFactionColor(card.faction);
+      const reserveMark=card.reserved?'<i class="reserve-icon-sm"></i>':'';
+      const lang=getDisplayLang(card);
+      const title=getDisplayTitle(card);
+      const imgSrc=card.imageData?card.imageData:getCardImageUrl(card.image,lang,DEFAULT_VERSION,20);
+      const nameColor=card.permanentPool?PERMANENT_POOL_NAME_COLOR:'#faf0cf';
+      const exileTag=buildExileTag(card);
+      return `<div class="card-item" data-card-id="${card.id}" style="border-color:${borderCol};">
+        <div class="card-img">${exileTag}<img loading="lazy" src="${imgSrc}" alt="${title}"></div>
+        <div class="card-info"><div class="card-name"><span style="color:${nameColor}">${title}</span>${reserveMark}</div></div>
+        <div class="card-badge-desktop"><span class="card-deck-count">${qty}</span></div>
+        <div class="card-mobile-actions"><span class="mobile-count-badge">${qty}</span></div>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('.card-item').forEach(el=>{
+      el.addEventListener('click',()=>{
+        const id=parseInt(el.dataset.cardId);
+        const card=allCards.find(c=>c.id===id);
+        if(card) openDetailModal(card);
+      });
+    });
+    return;
+  }
+
+  // 普通模式
   const start=(currentPage-1)*PAGE_SIZE;
   const pageCards=filteredCards.slice(start,start+PAGE_SIZE);
   const container=document.getElementById('cardContainer');
@@ -1404,7 +1968,10 @@ function renderCards(){
   });
 }
 function renderPagination(){
-  const total=filteredCards.length,pages=Math.ceil(total/PAGE_SIZE);
+  let total,source;
+  if(viewOnlyMode){total=deckMap.size;source='viewonly';}
+  else{total=filteredCards.length;source='normal';}
+  const pages=Math.ceil(total/PAGE_SIZE);
   const pagDiv=document.getElementById('pagination');
   if(pages<=1){pagDiv.innerHTML='';return;}
   let html=`<button class="page-btn" data-page="prev" ${currentPage===1?'disabled':''}>◀</button>`;
@@ -1424,6 +1991,7 @@ function renderPagination(){
 
 // ==================== 卡组操作 ====================
 function addToDeck(card){
+  if(viewOnlyMode) return;
   let entry=deckMap.get(card.id);
   if(entry) entry.count++;else deckMap.set(card.id,{card,count:1});
   if(!cardVersionMap.has(card.cardId)&&!card.isCustom) cardVersionMap.set(card.cardId,DEFAULT_VERSION);
@@ -1432,6 +2000,7 @@ function addToDeck(card){
   updateAllDecksUI();renderCards();updateFactionStats();
 }
 function removeFromDeck(cardId){
+  if(viewOnlyMode) return;
   let entry=deckMap.get(cardId);
   if(entry){
     if(entry.count>1) entry.count--;
@@ -1439,7 +2008,7 @@ function removeFromDeck(cardId){
     updateAllDecksUI();renderCards();updateFactionStats();
   }
 }
-function clearDeck(){deckMap.clear();cardVersionMap.clear();cardCostMap.clear();cardStarMap.clear();updateAllDecksUI();renderCards();updateFactionStats();}
+function clearDeck(){if(viewOnlyMode) return;deckMap.clear();cardVersionMap.clear();cardCostMap.clear();cardStarMap.clear();updateAllDecksUI();renderCards();updateFactionStats();}
 function updateFactionStats(){
   let mc=0,ac=0,oc=0;
   for(const {card,count} of deckMap.values()){
@@ -1459,6 +2028,7 @@ function updateAllDecksUI(){
   const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
   document.getElementById('mobileToggleCount').innerText=total;
   updateControlsDisabledState();
+  updateReturnHint();
 }
 function renderDeckList(containerId){
   const container=document.getElementById(containerId);
@@ -1492,6 +2062,7 @@ function renderDeckList(containerId){
     </div>`;
   }
   container.innerHTML=html;
+  if(viewOnlyMode) return;
   container.querySelectorAll('.deck-remove-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const id=parseInt(btn.dataset.id);if(!isNaN(id))removeFromDeck(id);}));
   container.querySelectorAll('.deck-add-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const id=parseInt(btn.dataset.id);if(!isNaN(id)){const card=allCards.find(c=>c.id===id);if(card)addToDeck(card);}}));
   attachThumbnails(container);
@@ -1538,9 +2109,7 @@ function attachThumbnails(container){
 }
 
 // ==================== 导入导出 ====================
-function hasCustomNation(){
-  return isCustomFaction(mainNation)||isCustomFaction(allyNation);
-}
+function hasCustomNation(){return isCustomFaction(mainNation)||isCustomFaction(allyNation);}
 function getNationCode(faction){const idx=allNationOptions.indexOf(faction);if(idx===-1)return '1';const num=idx+1;return num===10?'a':num.toString();}
 function parseNationCode(ch){if(ch>='1'&&ch<='9')return parseInt(ch,10);if(ch==='a')return 10;return 1;}
 function exportDeckCode(){
@@ -1592,13 +2161,9 @@ function parseDeckCode(rawCode){
 }
 function importDeckFromCode(rawCode){
   try{
-    const {mainFaction,allyFaction,cardEntries}=parseDeckCode(rawCode);
-    deckMap.clear();cardVersionMap.clear();cardCostMap.clear();cardStarMap.clear();
-    mainNation=mainFaction;allyNation=allyFaction;
-    refreshNationSelectors();
-    updateAllDecksUI();updateFactionStats();
-    for(const {card,count} of cardEntries) for(let i=0;i<count;i++) addToDeck(card);
-    alert(`导入成功！共 ${cardEntries.reduce((s,e)=>s+e.count,0)} 张`);
+    const parsed=parseDeckCode(rawCode);
+    loadDeckFromParsed(parsed);
+    alert(`导入成功！共 ${parsed.cardEntries.reduce((s,e)=>s+e.count,0)} 张`);
   }catch(e){alert(`导入失败: ${e.message}`);}
 }
 
@@ -1967,8 +2532,6 @@ function drawIconFit(ctx,img,dx,dy,dw,dh,fit){
   if(!img) return;
   let iw=img.naturalWidth||img.width||0;
   let ih=img.naturalHeight||img.height||0;
-
-  // SVG 或宽高未知时，先栅格化到临时 canvas，避免直接绘制出现白块
   const src=(img.src||'').toLowerCase();
   const isSvg=src.endsWith('.svg')||src.startsWith('data:image/svg');
   if(isSvg||!iw||!ih){
@@ -1976,26 +2539,14 @@ function drawIconFit(ctx,img,dx,dy,dw,dh,fit){
     tmp.width=Math.max(1,Math.round(dw));
     tmp.height=Math.max(1,Math.round(dh));
     const tctx=tmp.getContext('2d');
-    try{
-      // 直接拉伸到临时 canvas，保持图标可见（SVG 通常无固定宽高）
-      tctx.drawImage(img,0,0,tmp.width,tmp.height);
-      ctx.drawImage(tmp,dx,dy,dw,dh);
-    }catch(_){
-      try{ctx.drawImage(img,dx,dy,dw,dh);}catch(__){}
-    }
+    try{tctx.drawImage(img,0,0,tmp.width,tmp.height);ctx.drawImage(tmp,dx,dy,dw,dh);}catch(_){try{ctx.drawImage(img,dx,dy,dw,dh);}catch(__){}}
     return;
   }
-
   if(fit==='stretch'){ctx.drawImage(img,dx,dy,dw,dh);return;}
   const iA=iw/ih,dA=dw/dh;
   let sx=0,sy=0,sw=iw,sh=ih;
-  if(fit==='cover'){
-    if(iA>dA){sh=ih;sw=ih*dA;sx=(iw-sw)/2;}
-    else{sw=iw;sh=iw/dA;sy=(ih-sh)/2;}
-  }else if(fit==='contain'){
-    if(iA<dA){sh=ih;sw=ih*dA;sx=(iw-sw)/2;}
-    else{sw=iw;sh=iw/dA;sy=(ih-sh)/2;}
-  }
+  if(fit==='cover'){if(iA>dA){sh=ih;sw=ih*dA;sx=(iw-sw)/2;}else{sw=iw;sh=iw/dA;sy=(ih-sh)/2;}}
+  else if(fit==='contain'){if(iA<dA){sh=ih;sw=ih*dA;sx=(iw-sw)/2;}else{sw=iw;sh=iw/dA;sy=(ih-sh)/2;}}
   ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
 }
 
@@ -2022,15 +2573,11 @@ async function drawStatsCard(ctx,x,y,w,h,radius,customTitle){
   ctx.fillStyle='#ffefbf';ctx.font=`bold ${Math.floor(h*0.08)}px "Segoe UI"`;ctx.textAlign='center';ctx.fillText(title,x+w/2,y+h*0.10);
   ctx.font=`${Math.floor(h*0.05)}px "Segoe UI"`;ctx.textAlign='left';
   const startY=y+h*0.22,lineH=h*0.075,iconSize=Math.floor(h*0.06);
-  const mIcon=new Image();
-  mIcon.crossOrigin='Anonymous';
-  mIcon.src=getFactionIcon(mainNation);
+  const mIcon=new Image();mIcon.crossOrigin='Anonymous';mIcon.src=getFactionIcon(mainNation);
   await new Promise(r=>{mIcon.onload=r;mIcon.onerror=r;});
   drawIconFit(ctx,mIcon,x+w*0.05,startY-iconSize*0.7,iconSize,iconSize,getFactionIconFit(mainNation));
   ctx.fillStyle=getFactionColor(mainNation);ctx.fillText(`${getFactionName(mainNation).slice(0,2)}: ${mc}`,x+w*0.05+iconSize+5,startY+2);
-  const aIcon=new Image();
-  aIcon.crossOrigin='Anonymous';
-  aIcon.src=getFactionIcon(allyNation);
+  const aIcon=new Image();aIcon.crossOrigin='Anonymous';aIcon.src=getFactionIcon(allyNation);
   await new Promise(r=>{aIcon.onload=r;aIcon.onerror=r;});
   drawIconFit(ctx,aIcon,x+w*0.05,startY+lineH-iconSize*0.7,iconSize,iconSize,getFactionIconFit(allyNation));
   ctx.fillStyle=getFactionColor(allyNation);ctx.fillText(`${getFactionName(allyNation).slice(0,2)}: ${ac}`,x+w*0.05+iconSize+5,startY+lineH+2);
@@ -2090,12 +2637,8 @@ let kapiResultImage=null;
 let kapiStatsChartImage=null;
 
 function switchTab(tab){
-  if(tab==='kapi'&&hasCustomNation()){
-    alert('自定义阵营无法使用 KAPI 模式');
-    return;
-  }
-  currentTab=tab;
-  lastGenTab=tab;
+  if(tab==='kapi'&&hasCustomNation()){alert('自定义阵营无法使用 KAPI 模式');return;}
+  currentTab=tab;lastGenTab=tab;
   document.querySelectorAll('.gen-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
   document.querySelectorAll('.tab-panel').forEach(p=>{p.style.display=(p.dataset.panel===tab)?'block':'none';});
   updateControlsDisabledState();
@@ -2113,37 +2656,25 @@ function updateControlsDisabledState(){
   const customNation=hasCustomNation();
   const inKapi=currentTab==='kapi';
   const disableInKapi=inKapi&&hasCustom;
-
   const statsToggle=document.getElementById('statsCardToggle');
   const qrToggle=document.getElementById('qrToggle');
   const kapiStatsChart=document.getElementById('kapiStatsChart');
-
   statsToggle.disabled=disableInKapi;
   qrToggle.disabled=disableInKapi||customNation;
   kapiStatsChart.disabled=disableInKapi;
-
   document.getElementById('switchItemStatsCard')?.classList.toggle('disabled',disableInKapi);
   document.getElementById('switchItemQrCard')?.classList.toggle('disabled',disableInKapi||customNation);
   document.getElementById('kapiStatsControl')?.classList.toggle('disabled',disableInKapi);
-
   document.querySelector('.gen-tab[data-tab="kapi"]')?.classList.toggle('disabled',customNation);
-
   if(customNation){
     const qrT=document.getElementById('qrToggle');
     if(qrT.checked){qrT.checked=false;document.getElementById('qrCardInputDiv').classList.remove('show');}
   }
-
   const notice=document.getElementById('kapiCustomNotice');
   if(notice){
-    if(disableInKapi){
-      notice.style.display='block';
-      notice.textContent='⚠️ 检测到自定义卡牌：KAPI 请求将忽略「统计卡」「二维码卡」与「额外统计图」，自定义卡牌会在返回图片上叠加绘制。';
-    }else if(customNation){
-      notice.style.display='block';
-      notice.textContent='⚠️ 自定义阵营作为主/盟国时无法使用 KAPI 模式。';
-    }else{
-      notice.style.display='none';
-    }
+    if(disableInKapi){notice.style.display='block';notice.textContent='⚠️ 检测到自定义卡牌：KAPI 请求将忽略「统计卡」「二维码卡」与「额外统计图」，自定义卡牌会在返回图片上叠加绘制。';}
+    else if(customNation){notice.style.display='block';notice.textContent='⚠️ 自定义阵营作为主/盟国时无法使用 KAPI 模式。';}
+    else{notice.style.display='none';}
   }
 }
 
@@ -2157,7 +2688,6 @@ function bindGenModalEvents(){
     else{bgCustom.style.display='none';bgLabel.style.display='none';}
   });
   bgCustom.addEventListener('input',()=>{bgLabel.textContent=bgCustom.value;});
-
   const qRange=document.getElementById('imgQuality'),qNum=document.getElementById('imgQualityNum');
   qRange.addEventListener('input',()=>qNum.value=qRange.value);
   qNum.addEventListener('input',()=>{let v=parseInt(qNum.value);if(isNaN(v))v=20;v=Math.max(1,Math.min(100,v));qRange.value=v;});
@@ -2167,7 +2697,6 @@ function bindGenModalEvents(){
   const kRange=document.getElementById('kapiScale'),kNum=document.getElementById('kapiScaleNum');
   kRange.addEventListener('input',()=>kNum.value=kRange.value);
   kNum.addEventListener('input',()=>{let v=parseInt(kNum.value);if(isNaN(v))v=50;v=Math.max(25,Math.min(100,v));kRange.value=v;});
-
   const hqT=document.getElementById('headquarterToggle');
   const hqDiv=document.getElementById('headquarterInputDiv');
   hqT.addEventListener('change',function(){hqDiv.classList.toggle('show',this.checked);});
@@ -2178,7 +2707,6 @@ function bindGenModalEvents(){
   const qDiv=document.getElementById('qrCardInputDiv');
   qT.addEventListener('change',function(){qDiv.classList.toggle('show',this.checked);});
   sDiv.classList.add('show');
-
   document.getElementById('headquarterUrlApply').addEventListener('click',async()=>{
     const url=document.getElementById('headquarterUrlInput').value.trim();
     if(!url){alert('请输入 URL');return;}
@@ -2192,12 +2720,10 @@ function bindGenModalEvents(){
     alert('自定义总部图片已应用');
   });
   document.getElementById('headquarterClearImg').addEventListener('click',()=>{customHeadquarterImage=null;alert('已清除自定义总部图片');});
-
   document.querySelectorAll('.gen-tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
   document.getElementById('generatePreviewBtn').addEventListener('click',doGeneratePreview);
   document.getElementById('genCloseBtn').addEventListener('click',()=>{document.getElementById('genModal').style.display='none';});
   document.getElementById('genModal').addEventListener('click',e=>{if(e.target===document.getElementById('genModal'))document.getElementById('genModal').style.display='none';});
-
   document.getElementById('downloadImgBtn').addEventListener('click',()=>{
     if(currentTab==='pdf'){doGeneratePdf();return;}
     const src=currentTab==='kapi'?kapiResultImage:(currentPreviewCanvas?currentPreviewCanvas.toDataURL():null);
@@ -2215,7 +2741,6 @@ function downloadDataUrl(dataUrl,filename){
   a.href=dataUrl;a.download=filename;
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
-
 function fileToDataUrl(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file);});}
 async function fetchImageAsDataUrl(url){
   const resp=await fetch(url,{mode:'cors'});
@@ -2232,23 +2757,13 @@ async function buildCardsWithVersion(){
   let hqCard=null;
   if(hqT.checked){
     if(customHeadquarterImage){
-      hqCard={id:-2,cardId:'headquarter',titleZh:'总部',titleEn:'Headquarters',
-        image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,
-        attributes:[],setName:'Base',reserved:false,isSpawn:false,isVeteranSet:false,
-        canCreate:[],isHeadquarter:true,isCustom:true,imageData:customHeadquarterImage,
-        imageFit:'cover',importId:''};
+      hqCard={id:-2,cardId:'headquarter',titleZh:'总部',titleEn:'Headquarters',image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,attributes:[],setName:'Base',reserved:false,isSpawn:false,isVeteranSet:false,canCreate:[],isHeadquarter:true,isCustom:true,imageData:customHeadquarterImage,imageFit:'cover',importId:''};
     }else if(hqName){
       hqCard=await fetchHeadquarterCard(hqName,lang);
       if(!hqCard){alert(`总部图片 "${hqName}" 不存在，请检查名称`);return null;}
     }else if(hqUrl){
-      try{
-        const dataUrl=await fetchImageAsDataUrl(hqUrl);
-        hqCard={id:-2,cardId:'headquarter',titleZh:'总部',titleEn:'Headquarters',
-          image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,
-          attributes:[],setName:'Base',reserved:false,isSpawn:false,isVeteranSet:false,
-          canCreate:[],isHeadquarter:true,isCustom:true,imageData:dataUrl,
-          imageFit:'cover',importId:''};
-      }catch(e){alert('总部 URL 加载失败: '+e.message);return null;}
+      try{const dataUrl=await fetchImageAsDataUrl(hqUrl);hqCard={id:-2,cardId:'headquarter',titleZh:'总部',titleEn:'Headquarters',image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,attributes:[],setName:'Base',reserved:false,isSpawn:false,isVeteranSet:false,canCreate:[],isHeadquarter:true,isCustom:true,imageData:dataUrl,imageFit:'cover',importId:''};}
+      catch(e){alert('总部 URL 加载失败: '+e.message);return null;}
     }
   }
   const entries=Array.from(deckMap.entries());
@@ -2262,13 +2777,11 @@ async function buildCardsWithVersion(){
   }
   return cards;
 }
-
 function getBgColor(){
   const v=document.getElementById('bgColorSelect').value;
   if(v==='custom') return document.getElementById('bgColorCustom').value;
   return v;
 }
-
 async function doGeneratePreview(){
   const statusEl=document.getElementById('genStatus');
   const setStatus=t=>{statusEl.style.display='block';statusEl.textContent=t;};
@@ -2276,22 +2789,15 @@ async function doGeneratePreview(){
   document.getElementById('downloadStatsBtn').style.display='none';
   kapiStatsChartImage=null;
   try{
-    if(currentTab==='local'){
-      await generateLocalPreview(setStatus,previewDiv);
-    }else if(currentTab==='kapi'){
-      await generateKapiPreview(setStatus,previewDiv);
-    }else if(currentTab==='pdf'){
-      updatePdfHint();
-      previewDiv.innerHTML='<div style="color:#c9b06b;padding:10px;font-size:.8rem;">请点击「下载图片」生成 PDF</div>';
-      statusEl.style.display='none';
-    }
+    if(currentTab==='local'){await generateLocalPreview(setStatus,previewDiv);}
+    else if(currentTab==='kapi'){await generateKapiPreview(setStatus,previewDiv);}
+    else if(currentTab==='pdf'){updatePdfHint();previewDiv.innerHTML='<div style="color:#c9b06b;padding:10px;font-size:.8rem;">请点击「下载图片」生成 PDF</div>';statusEl.style.display='none';}
   }catch(e){
     console.error(e);
     previewDiv.innerHTML=`<div style="color:#ff8888;padding:10px;">失败: ${e.message}</div>`;
     statusEl.style.display='none';
   }
 }
-
 async function generateLocalPreview(setStatus,previewDiv){
   setStatus('⏳ 正在准备...');
   const cards=await buildCardsWithVersion();
@@ -2310,10 +2816,7 @@ async function generateLocalPreview(setStatus,previewDiv){
   const qrTitle=document.getElementById('qrCardTitle').value.trim()||null;
   const spacingX=parseInt(document.getElementById('imgSpacingX').value)||0;
   const spacingY=parseInt(document.getElementById('imgSpacingY').value)||0;
-  currentPreviewCanvas=await generateDeckImageLocal({
-    cols,quality,scale,lang,addStatsCard:addStats,bgColor,cardsWithVersion:cards,
-    foldEnabled,qrEnabled,statsTitle,qrTitle,spacingX,spacingY
-  });
+  currentPreviewCanvas=await generateDeckImageLocal({cols,quality,scale,lang,addStatsCard:addStats,bgColor,cardsWithVersion:cards,foldEnabled,qrEnabled,statsTitle,qrTitle,spacingX,spacingY});
   previewDiv.innerHTML='';
   previewDiv.appendChild(currentPreviewCanvas);
   setStatus('✅ 预览已生成');
@@ -2326,7 +2829,6 @@ async function generateKapiPreview(setStatus,previewDiv){
   setStatus('⏳ 正在准备 KAPI 请求...');
   const cards=await buildCardsWithVersion();
   if(!cards||cards.length===0){alert('卡组为空');setStatus('');return;}
-
   const allSlots=cards.slice();
   allSlots.sort((a,b)=>{
     if(a.card.isHeadquarter) return -1;
@@ -2336,33 +2838,24 @@ async function generateKapiPreview(setStatus,previewDiv){
     if(ca!==cb) return ca-cb;
     return (a.card.cardId||'').localeCompare(b.card.cardId||'',undefined,{numeric:true,sensitivity:'base'});
   });
-
   const hasCustomOrNoImport=allSlots.some(it=>it.card.isCustom||!it.card.importId);
-
   const scale=parseInt(document.getElementById('kapiScale').value)||50;
   const spacingX=parseInt(document.getElementById('kapiSpacingX').value)||0;
   const spacingY=parseInt(document.getElementById('kapiSpacingY').value)||0;
   const extraStats=document.getElementById('kapiStatsChart').checked;
   const foldEnabled=document.getElementById('foldToggle').checked;
   const cols=parseInt(document.getElementById('imgCols').value)||10;
-
   let effectiveSlots=allSlots;
   if(foldEnabled){
     const merged=new Map();
     const newList=[];
     for(const it of allSlots){
       const key=it.card.cardId;
-      if(merged.has(key)){
-        merged.get(key).count+=1;
-      }else{
-        const entry={card:it.card,version:it.version,count:1};
-        merged.set(key,entry);
-        newList.push(entry);
-      }
+      if(merged.has(key)){merged.get(key).count+=1;}
+      else{const entry={card:it.card,version:it.version,count:1};merged.set(key,entry);newList.push(entry);}
     }
     effectiveSlots=newList;
   }
-
   const cardOverrides={};
   for(const [cid,entry] of deckMap){
     const card=entry.card;
@@ -2376,14 +2869,10 @@ async function generateKapiPreview(setStatus,previewDiv){
     if(star) ov.star=true;
     if(Object.keys(ov).length>0) cardOverrides[card.cardId]=ov;
   }
-
   const codeMap=new Map();
   for(const it of effectiveSlots){
     const c=it.card;
-    if(!c.isCustom&&c.importId){
-      const n=it.count||1;
-      codeMap.set(c.importId,(codeMap.get(c.importId)||0)+n);
-    }
+    if(!c.isCustom&&c.importId){const n=it.count||1;codeMap.set(c.importId,(codeMap.get(c.importId)||0)+n);}
   }
   const regions=["","","",""];
   for(const [iid,total] of codeMap.entries()){
@@ -2392,7 +2881,6 @@ async function generateKapiPreview(setStatus,previewDiv){
     else{regions[r-1]+=iid;for(let i=0;i<q;i++)regions[3]+=iid;}
   }
   const deckCode=`%%${getNationCode(mainNation)}${getNationCode(allyNation)}|${regions[0]};${regions[1]};${regions[2]};${regions[3]}`;
-
   const emptySlots=[];
   let nonCustomIdx=0;
   for(const it of effectiveSlots){
@@ -2400,18 +2888,12 @@ async function generateKapiPreview(setStatus,previewDiv){
     if(c.isCustom||!c.importId){emptySlots.push(nonCustomIdx);}
     else nonCustomIdx++;
   }
-
   const scaleFactor=Math.max(25,Math.min(100,scale))/100;
   const cardW=Math.floor(500*scaleFactor);
   const cardH=Math.floor(702*scaleFactor);
   const radius=Math.max(2,Math.floor(15*scaleFactor));
-
-  const slotPositions=effectiveSlots.map((_,i)=>{
-    const row=Math.floor(i/cols),col=i%cols;
-    return {x:col*(cardW+spacingX),y:row*(cardH+spacingY),w:cardW,h:cardH};
-  });
+  const slotPositions=effectiveSlots.map((_,i)=>{const row=Math.floor(i/cols),col=i%cols;return {x:col*(cardW+spacingX),y:row*(cardH+spacingY),w:cardW,h:cardH};});
   const rectOverlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-
   const customLayer=new Map();
   for(let i=0;i<effectiveSlots.length;i++){
     const c=effectiveSlots[i].card;
@@ -2423,121 +2905,59 @@ async function generateKapiPreview(setStatus,previewDiv){
       const oc=effectiveSlots[j].card;
       if(oc.isCustom||!oc.importId) continue;
       if(!rectOverlap(slotPositions[i],slotPositions[j])) continue;
-      if(j<i) covers=true;
-      else covered=true;
+      if(j<i) covers=true;else covered=true;
     }
-    if(covers&&covered){
-      throw new Error(`自定义卡位置 ${i+1} 同时覆盖与被覆盖于非自定义卡牌，层叠关系冲突，请调整间距或列数`);
-    }
+    if(covers&&covered){throw new Error(`自定义卡位置 ${i+1} 同时覆盖与被覆盖于非自定义卡牌，层叠关系冲突，请调整间距或列数`);}
     customLayer.set(i,covered?'below':'above');
   }
-
   const userWantsStats=document.getElementById('statsCardToggle').checked;
   const userWantsQr=document.getElementById('qrToggle').checked;
   const effectiveStatsCard=hasCustomOrNoImport?false:userWantsStats;
   const effectiveQr=hasCustomOrNoImport?false:userWantsQr;
   const effectiveExtraStats=hasCustomOrNoImport?false:extraStats;
-
-  const body={
-    deckCode,
-    cols,
-    scale,
-    spacingX,
-    spacingY,
-    emptySlots,
-    addStatsCard:effectiveStatsCard,
-    qrEnabled:effectiveQr,
-    statsTitle:document.getElementById('statsCardTitle').value.trim()||null,
-    qrTitle:document.getElementById('qrCardTitle').value.trim()||null,
-    statsChartToggle:effectiveExtraStats,
-    lang:document.getElementById('imgLang').value,
-    bgColor:'transparent',
-    foldEnabled,
-    cardOverrides
-  };
-
+  const body={deckCode,cols,scale,spacingX,spacingY,emptySlots,addStatsCard:effectiveStatsCard,qrEnabled:effectiveQr,statsTitle:document.getElementById('statsCardTitle').value.trim()||null,qrTitle:document.getElementById('qrCardTitle').value.trim()||null,statsChartToggle:effectiveExtraStats,lang:document.getElementById('imgLang').value,bgColor:'transparent',foldEnabled,cardOverrides};
   setStatus('⏳ 正在请求 KAPI...');
   let resp;
-  try{
-    resp=await fetch('https://karsenal-api.netlify.app/.netlify/functions/generate',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
-    });
-  }catch(e){throw new Error('KAPI 请求失败: '+e.message);}
-  if(!resp.ok){
-    let errTxt='';try{errTxt=await resp.text();}catch(_){}
-    throw new Error(`KAPI ${resp.status}: ${errTxt.slice(0,200)}`);
-  }
+  try{resp=await fetch('https://karsenal-api.netlify.app/.netlify/functions/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+  catch(e){throw new Error('KAPI 请求失败: '+e.message);}
+  if(!resp.ok){let errTxt='';try{errTxt=await resp.text();}catch(_){}throw new Error(`KAPI ${resp.status}: ${errTxt.slice(0,200)}`);}
   const data=await resp.json();
   const mainImage=data.mainImage;
   if(!mainImage) throw new Error('KAPI 未返回图片');
   kapiStatsChartImage=data.statsChart||null;
-
+  let finalImage=mainImage;
   if(hasCustomOrNoImport){
     setStatus('⏳ 正在叠加自定义卡牌...');
     const baseImg=await loadImg(mainImage,false);
     const canvas=document.createElement('canvas');
-    canvas.width=baseImg.width;
-    canvas.height=baseImg.height;
+    canvas.width=baseImg.width;canvas.height=baseImg.height;
     const ctx=canvas.getContext('2d');
-
     const bgColor=getBgColor();
-    if(bgColor&&bgColor!=='transparent'){
-      ctx.fillStyle=bgColor;
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-    }
-
+    if(bgColor&&bgColor!=='transparent'){ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);}
     const drawTag=(text,tx,ty,color,bg='rgba(0,0,0,0.85)')=>{
       ctx.save();ctx.shadowColor='rgba(0,0,0,0.8)';ctx.shadowBlur=4;
       ctx.font='bold 28px "Segoe UI"';
       const metrics=ctx.measureText(text);
       const pad=12,rectW=metrics.width+pad*2,rectH=60,arrowSize=14;
-      ctx.beginPath();
-      ctx.moveTo(tx+8,ty);ctx.lineTo(tx+rectW,ty);
-      ctx.lineTo(tx+rectW+arrowSize,ty+rectH/2);
-      ctx.lineTo(tx+rectW,ty+rectH);ctx.lineTo(tx+8,ty+rectH);
-      ctx.quadraticCurveTo(tx,ty+rectH,tx,ty+rectH-8);
-      ctx.lineTo(tx,ty+8);ctx.quadraticCurveTo(tx,ty,tx+8,ty);
-      ctx.closePath();
-      ctx.fillStyle=bg;ctx.fill();
-      ctx.shadowBlur=0;ctx.fillStyle=color;
-      ctx.textAlign='left';ctx.textBaseline='middle';
-      ctx.fillText(text,tx+pad,ty+rectH/2);ctx.restore();
+      ctx.beginPath();ctx.moveTo(tx+8,ty);ctx.lineTo(tx+rectW,ty);ctx.lineTo(tx+rectW+arrowSize,ty+rectH/2);ctx.lineTo(tx+rectW,ty+rectH);ctx.lineTo(tx+8,ty+rectH);ctx.quadraticCurveTo(tx,ty+rectH,tx,ty+rectH-8);ctx.lineTo(tx,ty+8);ctx.quadraticCurveTo(tx,ty,tx+8,ty);ctx.closePath();
+      ctx.fillStyle=bg;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=color;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,tx+pad,ty+rectH/2);ctx.restore();
     };
-
     const lang=document.getElementById('imgLang').value;
-
     const customImgs=new Map();
     for(let i=0;i<effectiveSlots.length;i++){
       const c=effectiveSlots[i].card;
       if(!(c.isCustom||!c.importId)) continue;
       let img;
       if(c.imageData){img=await loadImg(c.imageData,false);}
-      else{
-        const ver=effectiveSlots[i].version||DEFAULT_VERSION;
-        img=await loadImg(getCardImageUrl(c.image,lang,ver,100),true);
-      }
+      else{const ver=effectiveSlots[i].version||DEFAULT_VERSION;img=await loadImg(getCardImageUrl(c.image,lang,ver,100),true);}
       customImgs.set(i,img);
     }
-
     const drawCustomCard=(i)=>{
-      const slot=effectiveSlots[i];
-      const c=slot.card;
-      const img=customImgs.get(i);
+      const slot=effectiveSlots[i];const c=slot.card;const img=customImgs.get(i);
       if(!img) return;
-      const pos=slotPositions[i];
-      const x=pos.x,y=pos.y;
-
+      const pos=slotPositions[i];const x=pos.x,y=pos.y;
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x+radius,y);ctx.lineTo(x+cardW-radius,y);
-      ctx.quadraticCurveTo(x+cardW,y,x+cardW,y+radius);
-      ctx.lineTo(x+cardW,y+cardH-radius);
-      ctx.quadraticCurveTo(x+cardW,y+cardH,x+cardW-radius,y+cardH);
-      ctx.lineTo(x+radius,y+cardH);
-      ctx.quadraticCurveTo(x,y+cardH,x,y+cardH-radius);
-      ctx.lineTo(x,y+radius);
-      ctx.quadraticCurveTo(x,y,x+radius,y);
-      ctx.closePath();ctx.clip();
+      ctx.beginPath();ctx.moveTo(x+radius,y);ctx.lineTo(x+cardW-radius,y);ctx.quadraticCurveTo(x+cardW,y,x+cardW,y+radius);ctx.lineTo(x+cardW,y+cardH-radius);ctx.quadraticCurveTo(x+cardW,y+cardH,x+cardW-radius,y+cardH);ctx.lineTo(x+radius,y+cardH);ctx.quadraticCurveTo(x,y+cardH,x,y+cardH-radius);ctx.lineTo(x,y+radius);ctx.quadraticCurveTo(x,y,x+radius,y);ctx.closePath();ctx.clip();
       const fit=c.imageFit||'cover';
       const iA=img.width/img.height,cA=cardW/cardH;
       let sx=0,sy=0,sw=img.width,sh=img.height;
@@ -2545,70 +2965,41 @@ async function generateKapiPreview(setStatus,previewDiv){
       else if(fit==='contain'){if(iA<cA){sh=img.height;sw=img.height*cA;sx=(img.width-sw)/2;}else{sw=img.width;sh=img.width/cA;sy=(img.height-sh)/2;}}
       ctx.drawImage(img,sx,sy,sw,sh,x,y,cardW,cardH);
       ctx.restore();
-
       const count=slot.count||1;
-      if(foldEnabled&&count>1){
-        drawTag('×'+(count>99?'99+':count),x,y+99*scaleFactor,'#fff');
-      }
-      if(cardStarMap.get(c.cardId)){
-        let off=0;
-        if(foldEnabled&&count>1) off=64;
-        drawTag('★',x,y+99*scaleFactor+off,'#ffd700');
-      }
+      if(foldEnabled&&count>1){drawTag('×'+(count>99?'99+':count),x,y+99*scaleFactor,'#fff');}
+      if(cardStarMap.get(c.cardId)){let off=0;if(foldEnabled&&count>1) off=64;drawTag('★',x,y+99*scaleFactor+off,'#ffd700');}
     };
-    for(let i=0;i<effectiveSlots.length;i++){
-      if(customLayer.get(i)==='hq') drawCustomCard(i);
-    }
-    for(let i=0;i<effectiveSlots.length;i++){
-      if(customLayer.get(i)==='below') drawCustomCard(i);
-    }
+    for(let i=0;i<effectiveSlots.length;i++){if(customLayer.get(i)==='hq') drawCustomCard(i);}
+    for(let i=0;i<effectiveSlots.length;i++){if(customLayer.get(i)==='below') drawCustomCard(i);}
     ctx.drawImage(baseImg,0,0);
-    for(let i=0;i<effectiveSlots.length;i++){
-      if(customLayer.get(i)&&customLayer.get(i)!=='below'&&customLayer.get(i)!=='hq') drawCustomCard(i);
-    }
-
+    for(let i=0;i<effectiveSlots.length;i++){if(customLayer.get(i)&&customLayer.get(i)!=='below'&&customLayer.get(i)!=='hq') drawCustomCard(i);}
     finalImage=canvas.toDataURL('image/png');
-  }
-  else{
+  } else {
     const bgColor=getBgColor();
-    let finalImage=mainImage;
     if(bgColor&&bgColor!=='transparent'){
       const baseImg=await loadImg(mainImage,false);
       const canvas=document.createElement('canvas');
-      canvas.width=baseImg.width;
-      canvas.height=baseImg.height;
+      canvas.width=baseImg.width;canvas.height=baseImg.height;
       const ctx=canvas.getContext('2d');
-      ctx.fillStyle=bgColor;
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(baseImg,0,0);
+      ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(baseImg,0,0);
       finalImage=canvas.toDataURL('image/png');
     }
-    kapiResultImage=finalImage;
   }
-
-  if(hasCustomOrNoImport) kapiResultImage=finalImage;
-
+  kapiResultImage=finalImage;
   previewDiv.innerHTML='';
   const mainWrap=document.createElement('div');
-  const imgEl=document.createElement('img');
-  imgEl.src=kapiResultImage;
-  mainWrap.appendChild(imgEl);
-  previewDiv.appendChild(mainWrap);
-
+  const imgEl=document.createElement('img');imgEl.src=kapiResultImage;
+  mainWrap.appendChild(imgEl);previewDiv.appendChild(mainWrap);
   if(kapiStatsChartImage){
     const statsWrap=document.createElement('div');
     statsWrap.className='stats-preview-wrap';
     const lbl=document.createElement('div');
-    lbl.className='stats-preview-label';
-    lbl.textContent='📊 额外统计图（API 返回）';
+    lbl.className='stats-preview-label';lbl.textContent='📊 额外统计图（API 返回）';
     statsWrap.appendChild(lbl);
-    const sImg=document.createElement('img');
-    sImg.src=kapiStatsChartImage;
-    statsWrap.appendChild(sImg);
+    const sImg=document.createElement('img');sImg.src=kapiStatsChartImage;statsWrap.appendChild(sImg);
     previewDiv.appendChild(statsWrap);
     document.getElementById('downloadStatsBtn').style.display='inline-block';
   }
-
   setStatus('✅ KAPI 预览已生成');
   setTimeout(()=>{statusEl.style.display='none';},1500);
 }
@@ -2705,13 +3096,8 @@ async function doGeneratePdf(){
     const hqName=document.getElementById('headquarterNameInput').value.trim();
     let hqCard=null;
     if(hqT.checked){
-      if(customHeadquarterImage){
-        hqCard={id:-2,cardId:'headquarter',titleZh:'总部',image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,attributes:[],setName:'Base',isHeadquarter:true,isCustom:true,imageData:customHeadquarterImage,imageFit:'cover',importId:'',reserved:false,isSpawn:false,isVeteranSet:false,canCreate:[]};
-      }else if(hqName){
-        setStatus('⏳ 获取总部...');
-        hqCard=await fetchHeadquarterCard(hqName,lang);
-        if(!hqCard){if(!confirm(`总部图片 "${hqName}" 不存在，是否继续（不含总部）？`)){statusEl.style.display='none';return;}}
-      }
+      if(customHeadquarterImage){hqCard={id:-2,cardId:'headquarter',titleZh:'总部',image:'',faction:'neutral',type:'order',rarity:'Standard',cost:0,attributes:[],setName:'Base',isHeadquarter:true,isCustom:true,imageData:customHeadquarterImage,imageFit:'cover',importId:'',reserved:false,isSpawn:false,isVeteranSet:false,canCreate:[]};}
+      else if(hqName){setStatus('⏳ 获取总部...');hqCard=await fetchHeadquarterCard(hqName,lang);if(!hqCard){if(!confirm(`总部图片 "${hqName}" 不存在，是否继续（不含总部）？`)){statusEl.style.display='none';return;}}}
     }
     const entries=Array.from(deckMap.values());
     entries.sort((a,b)=>{
@@ -2807,26 +3193,15 @@ function setUploadPreview(dataUrl){
   const previewImg=document.getElementById('uploadPreviewImg');
   const previewArea=document.getElementById('uploadPreviewArea');
   const placeholder=previewArea.querySelector('span');
-  if(dataUrl){
-    previewImg.src=dataUrl;
-    previewImg.style.display='block';
-    placeholder.style.display='none';
-  }else{
-    previewImg.style.display='none';
-    previewImg.src='';
-    placeholder.style.display='inline';
-  }
+  if(dataUrl){previewImg.src=dataUrl;previewImg.style.display='block';placeholder.style.display='none';}
+  else{previewImg.style.display='none';previewImg.src='';placeholder.style.display='inline';}
 }
-
 function setUploadSource(src){
   uploadSource=src;
-  document.querySelectorAll('#uploadSrcSegmented .src-seg').forEach(b=>{
-    b.classList.toggle('active',b.dataset.src===src);
-  });
+  document.querySelectorAll('#uploadSrcSegmented .src-seg').forEach(b=>{b.classList.toggle('active',b.dataset.src===src);});
   document.getElementById('uploadFileRow').style.display=src==='file'?'flex':'none';
   document.getElementById('uploadUrlRow').style.display=src==='url'?'flex':'none';
 }
-
 function resetUploadModal(){
   setUploadPreview(null);
   document.getElementById('uploadImageInput').value='';
@@ -2841,7 +3216,6 @@ function resetUploadModal(){
   document.getElementById('uploadPreviewImg').style.objectFit='cover';
   setUploadSource('file');
 }
-
 function bindUploadEvents(){
   const uploadBtn=document.getElementById('uploadCardBtn');
   const modal=document.getElementById('uploadModal');
@@ -2849,11 +3223,7 @@ function bindUploadEvents(){
   const confirmBtn=document.getElementById('uploadConfirmBtn');
   const imageInput=document.getElementById('uploadImageInput');
   const urlInput=document.getElementById('uploadUrlInput');
-
-  document.querySelectorAll('#uploadSrcSegmented .src-seg').forEach(b=>{
-    b.addEventListener('click',()=>setUploadSource(b.dataset.src));
-  });
-
+  document.querySelectorAll('#uploadSrcSegmented .src-seg').forEach(b=>{b.addEventListener('click',()=>setUploadSource(b.dataset.src));});
   imageInput.addEventListener('change',async function(){
     if(!this.files[0]){setUploadPreview(null);return;}
     const dataUrl=await fileToDataUrl(this.files[0]);
@@ -2877,8 +3247,8 @@ function bindUploadEvents(){
     let fit=this.value;if(fit==='stretch')fit='fill';
     document.getElementById('uploadPreviewImg').style.objectFit=fit;
   });
-
   uploadBtn.addEventListener('click',()=>{
+    if(returnMode||viewOnlyMode) return;
     modal.style.display='flex';
     resetUploadModal();
   });
@@ -2905,13 +3275,7 @@ function bindUploadEvents(){
       applyFilters();updateAllDecksUI();modal.style.display='none';
       return;
     }
-    const newCard={
-      id:allCards.length,cardId:cardId,importId:'',titleZh:name,text_zh:'',textMap:{},titleMap:{},
-      faction:faction,type:type,rarity:rarity,cost:cost,attack:undefined,defense:undefined,operationCost:undefined,
-      attributes:[],setName:'自定义',image:'',reserved:false,isSpawn:false,isVeteranSet:false,
-      canCreate:[],rawJson:{},isCustom:true,imageData:uploadImageData,imageFit:fit,_index:0,
-      exile:'',permanentPool:false
-    };
+    const newCard={id:allCards.length,cardId:cardId,importId:'',titleZh:name,text_zh:'',textMap:{},titleMap:{},faction:faction,type:type,rarity:rarity,cost:cost,attack:undefined,defense:undefined,operationCost:undefined,attributes:[],setName:'自定义',image:'',reserved:false,isSpawn:false,isVeteranSet:false,canCreate:[],rawJson:{},isCustom:true,imageData:uploadImageData,imageFit:fit,_index:0,exile:'',permanentPool:false};
     allCards.unshift(newCard);
     allCards.forEach((c,i)=>c._index=i);
     cardIndex[cardId]=newCard;
@@ -2931,8 +3295,8 @@ function setupCustomFactionEvents(){
   const fileInput=document.getElementById('cfIconFile');
   const urlInput=document.getElementById('cfIconUrl');
   let iconData=null;
-
   openBtn?.addEventListener('click',()=>{
+    if(returnMode||viewOnlyMode) return;
     document.getElementById('cfName').value='';
     document.getElementById('cfColor').value='#c9a53b';
     document.getElementById('cfColorLabel').textContent='#c9a53b';
@@ -2942,16 +3306,12 @@ function setupCustomFactionEvents(){
     setCfSource('file');
     modal.style.display='flex';
   });
-
   function setCfSource(src){
     document.querySelectorAll('#cfSrcSegmented .src-seg').forEach(b=>b.classList.toggle('active',b.dataset.src===src));
     document.getElementById('cfFileRow').style.display=src==='file'?'flex':'none';
     document.getElementById('cfUrlRow').style.display=src==='url'?'flex':'none';
   }
-  document.querySelectorAll('#cfSrcSegmented .src-seg').forEach(b=>{
-    b.addEventListener('click',()=>setCfSource(b.dataset.src));
-  });
-
+  document.querySelectorAll('#cfSrcSegmented .src-seg').forEach(b=>{b.addEventListener('click',()=>setCfSource(b.dataset.src));});
   fileInput?.addEventListener('change',async function(){
     if(!this.files[0]) return;
     iconData=await fileToDataUrl(this.files[0]);
@@ -2971,26 +3331,16 @@ function setupCustomFactionEvents(){
       catch(err){alert('加载失败: '+err.message);}
     }
   });
-
   function updateCfPreview(){
     const preview=document.getElementById('cfIconPreview');
     const fit=document.getElementById('cfIconFit').value;
-    if(!iconData){
-      preview.innerHTML='<span style="color:#7a705a;font-size:.65rem;">无</span>';
-    }else{
-      const fitClass=fit==='contain'?'fit-contain':fit==='stretch'?'fit-stretch':'';
-      preview.innerHTML=`<img src="${iconData}" class="${fitClass}" style="object-fit:${fit==='stretch'?'fill':fit}">`;
-    }
+    if(!iconData){preview.innerHTML='<span style="color:#7a705a;font-size:.65rem;">无</span>';}
+    else{const fitClass=fit==='contain'?'fit-contain':fit==='stretch'?'fit-stretch':'';preview.innerHTML=`<img src="${iconData}" class="${fitClass}" style="object-fit:${fit==='stretch'?'fill':fit}">`;}
   }
-
-  document.getElementById('cfColor')?.addEventListener('input',function(){
-    document.getElementById('cfColorLabel').textContent=this.value;
-  });
+  document.getElementById('cfColor')?.addEventListener('input',function(){document.getElementById('cfColorLabel').textContent=this.value;});
   document.getElementById('cfIconFit')?.addEventListener('change',updateCfPreview);
-
   cancelBtn?.addEventListener('click',()=>{modal.style.display='none';});
   modal?.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
-
   confirmBtn?.addEventListener('click',()=>{
     const name=document.getElementById('cfName').value.trim();
     if(!name){alert('请输入阵营名');return;}
@@ -3011,166 +3361,264 @@ function setupCustomFactionEvents(){
 
 // ==================== 拖拽上传 ====================
 async function openUploadModalWithFile(file){
+  if(returnMode||viewOnlyMode) return;
   const modal=document.getElementById('uploadModal');
   modal.style.display='flex';
   resetUploadModal();
   setUploadSource('file');
-  const dt=new DataTransfer();
-  dt.items.add(file);
+  const dt=new DataTransfer();dt.items.add(file);
   document.getElementById('uploadImageInput').files=dt.files;
   const dataUrl=await fileToDataUrl(file);
   setUploadPreview(dataUrl);
   const baseName=file.name.replace(/\.[^.]+$/,'').slice(0,40);
   if(baseName) document.getElementById('uploadName').value=baseName;
 }
-
 function setupDragUpload(){
   let dragCounter=0;
-  const hasFiles=e=>{
-    if(!e.dataTransfer) return false;
-    if(e.dataTransfer.types){
-      for(const t of e.dataTransfer.types){
-        if(t==='Files') return true;
-      }
-    }
-    return false;
-  };
-
+  const hasFiles=e=>{if(!e.dataTransfer) return false;if(e.dataTransfer.types){for(const t of e.dataTransfer.types){if(t==='Files') return true;}}return false;};
   document.addEventListener('dragenter',e=>{
+    if(returnMode||viewOnlyMode) return;
     if(!hasFiles(e)) return;
-    e.preventDefault();
-    dragCounter++;
+    e.preventDefault();dragCounter++;
     if(dragCounter>0) document.body.classList.add('dragging-file');
   });
   document.addEventListener('dragover',e=>{
+    if(returnMode||viewOnlyMode) return;
     if(!hasFiles(e)) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect='copy';
+    e.preventDefault();e.dataTransfer.dropEffect='copy';
   });
   document.addEventListener('dragleave',e=>{
+    if(returnMode||viewOnlyMode) return;
     if(!hasFiles(e)) return;
     dragCounter--;
-    if(dragCounter<=0){
-      dragCounter=0;
-      document.body.classList.remove('dragging-file');
-    }
+    if(dragCounter<=0){dragCounter=0;document.body.classList.remove('dragging-file');}
   });
   document.addEventListener('drop',async e=>{
+    if(returnMode||viewOnlyMode) return;
     if(!hasFiles(e)) return;
-    e.preventDefault();
-    dragCounter=0;
-    document.body.classList.remove('dragging-file');
+    e.preventDefault();dragCounter=0;document.body.classList.remove('dragging-file');
     const files=e.dataTransfer.files;
     if(!files||!files.length) return;
     let target=null;
-    for(const f of files){
-      if(f.type&&f.type.startsWith('image/')){target=f;break;}
-    }
+    for(const f of files){if(f.type&&f.type.startsWith('image/')){target=f;break;}}
     if(!target){alert('请拖入图片文件');return;}
     await openUploadModalWithFile(target);
   });
 }
 
-// ==================== 初始化其他 ====================
-function initNav(){
-  const mb=document.getElementById('menuToggleBtn'),md=document.getElementById('navMenu');
-  mb.onclick=e=>{e.stopPropagation();md.classList.toggle('open');};
-  document.addEventListener('click',e=>{if(!mb.contains(e.target)&&!md.contains(e.target))md.classList.remove('open');});
+// ==================== 详情模态框（viewOnly） ====================
+function bindDetailModal(){
+  document.getElementById('detailModalClose')?.addEventListener('click',closeDetailModal);
+  document.getElementById('cardModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('cardModal'))closeDetailModal();});
+  document.getElementById('saveImgBtn')?.addEventListener('click',saveCardAsTransparent);
+  document.getElementById('copyLinkBtn')?.addEventListener('click',copyDetailLink);
 }
-function initSidebars(){
-  const t=document.getElementById('mobileDeckToggle');
-  const p=document.getElementById('mobileDeckPanel');
-  const o=document.getElementById('mobileOverlay');
-  const c=document.getElementById('mobileCloseDeck');
-  t?.addEventListener('click',()=>{p.classList.add('open');o.classList.add('show');});
-  c?.addEventListener('click',()=>{p.classList.remove('open');o.classList.remove('show');});
-  o?.addEventListener('click',()=>{p.classList.remove('open');o.classList.remove('show');});
-  document.getElementById('mobileClearDeck')?.addEventListener('click',clearDeck);
-  document.getElementById('statsBtn')?.addEventListener('click',showStatsModal);
-  document.getElementById('mobileStatsBtn')?.addEventListener('click',showStatsModal);
-  document.getElementById('statsModalClose')?.addEventListener('click',()=>{document.getElementById('statsModal').style.display='none';});
-  document.getElementById('statsModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('statsModal'))document.getElementById('statsModal').style.display='none';});
-  setupQRImportExport();
+function closeDetailModal(){document.getElementById('cardModal').style.display='none';}
+function getCardImageForDisplay(card,lang,version){
+  if(card.isCustom&&card.imageData) return card.imageData;
+  return getCardImageUrl(card.image,lang,version,100);
 }
-function bindDeckEvents(){
-  document.getElementById('clearDeckBtn')?.addEventListener('click',clearDeck);
-  document.getElementById('importBtn').onclick=()=>{const code=document.getElementById('importCode').value.trim();if(code)importDeckFromCode(code);else alert('请输入卡组代码');};
-  document.getElementById('mobileImportBtn').onclick=()=>{const code=document.getElementById('mobileImportCode').value.trim();if(code)importDeckFromCode(code);else alert('请输入卡组代码');};
-  document.getElementById('exportBtn').onclick=exportAndCopy;
-  document.getElementById('mobileExportBtn').onclick=exportAndCopy;
-  document.getElementById('genImgBtn').onclick=()=>openGenModal();
-  document.getElementById('mobileGenImgBtn').onclick=()=>openGenModal();
-  const updateNation=()=>{
-    mainNation=document.getElementById('mainNationSelect').value;
-    allyNation=document.getElementById('allyNationSelect').value;
-    document.getElementById('mobileMainNation').value=mainNation;
-    document.getElementById('mobileAllyNation').value=allyNation;
-    updateAllDecksUI();updateFactionStats();
-  };
-  document.getElementById('mainNationSelect').addEventListener('change',updateNation);
-  document.getElementById('allyNationSelect').addEventListener('change',updateNation);
-  document.getElementById('mobileMainNation').addEventListener('change',()=>{mainNation=document.getElementById('mobileMainNation').value;document.getElementById('mainNationSelect').value=mainNation;updateAllDecksUI();updateFactionStats();});
-  document.getElementById('mobileAllyNation').addEventListener('change',()=>{allyNation=document.getElementById('mobileAllyNation').value;document.getElementById('allyNationSelect').value=allyNation;updateAllDecksUI();updateFactionStats();});
+function openDetailModal(card){
+  if(!card) return;
+  currentModalCard=card;
+  currentModalLang=urlParams.lang||getDisplayLang(card)||'zh-Hans';
+  currentModalVersion=DEFAULT_VERSION;
+  updateDetailModalContent();
+  buildDetailVersionSelect();
+  buildDetailLangSwitch();
+  buildDetailRelatedCards();
+  document.getElementById('cardModal').style.display='flex';
 }
-function applySetAllVersions(){
-  const sel = document.getElementById('setAllVersionSelect');
-  const targetVersion = sel ? sel.value : '';
-  if(!targetVersion) return;
-
-  let changed = 0;
-  for(const { card } of deckMap.values()){
-    if(card.isCustom) continue;
-    if(!card.cardId) continue;
-    cardVersionMap.set(card.cardId, targetVersion);
-    changed++;
+function updateDetailModalContent(){
+  if(!currentModalCard) return;
+  const c=currentModalCard;
+  const themeColor=getFactionColor(c.faction);
+  document.getElementById('modalContent').style.borderColor=themeColor;
+  const iconUrl=getFactionIcon(c.faction);
+  document.getElementById('modalFactionIcon').innerHTML=`<img class="faction-icon-lg" src="${iconUrl}" onerror="this.style.display='none'">`;
+  const factionEl=document.getElementById('modalFaction');
+  if(c.exile){
+    const exileName=getFactionName(c.exile);
+    const exileColor=lightenColor(getFactionColor(c.exile),0.5);
+    factionEl.innerHTML=`${getFactionName(c.faction)} → <span style="color:${exileColor};font-weight:700;">${exileName}</span>`;
+  } else {
+    factionEl.textContent=getFactionName(c.faction);
   }
-
-  // 同步版本列表 UI
-  document.querySelectorAll('#versionListContent .version-row').forEach(row => {
-    const cid = row.dataset.cardId;
-    if(!cid) return;
-    const s = row.querySelector('select');
-    if(s && cardVersionMap.has(cid)){
-      s.value = cardVersionMap.get(cid);
-    }
+  document.getElementById('modalType').textContent=typeNameMap[c.type]||c.type;
+  const rarityEl=document.getElementById('modalRarity');
+  rarityEl.textContent=rarityDisplayMap[c.rarity]||c.rarity;
+  rarityEl.style.color=rarityColor[c.rarity]||'#fef6e6';
+  rarityEl.style.fontWeight='700';
+  const reserveSpan=c.reserved?'<span class="reserve-badge"></span>':'';
+  let titleText=c.titleMap?(c.titleMap[currentModalLang]||c.titleZh):c.titleZh;
+  const titleColor=c.permanentPool?` style="color:${PERMANENT_POOL_NAME_COLOR}"`:'';
+  document.getElementById('modalName').innerHTML=`<span${titleColor}>${titleText}</span> ${reserveSpan}`;
+  let textContent=c.textMap?(c.textMap[currentModalLang]||c.text_zh||"无描述"):(c.text_zh||"无描述");
+  document.getElementById('modalText').innerHTML=textContent;
+  let statLine=`💰 花费: ${c.cost}`;
+  if(c.attack!==undefined) statLine+=` &nbsp; ⚔️ ${c.attack} / 🛡️ ${c.defense}`;
+  if(c.operationCost!==undefined) statLine+=` &nbsp; ⚙️ 油费: ${c.operationCost}`;
+  document.getElementById('modalCostDefense').innerHTML=statLine;
+  document.getElementById('modalCostDefense').style.borderLeftColor=themeColor;
+  const realAttrs=getRealAttrs(c);
+  let attrStr=realAttrs.length?realAttrs.map(a=>attrTranslation[a]||a).join(', '):'无';
+  if(c.exile) attrStr=(attrStr==='无')?'流亡':attrStr+', 流亡';
+  document.getElementById('modalAttributes').textContent=attrStr;
+  document.getElementById('modalSet').textContent=setTranslation[c.setName]||c.setName;
+  document.getElementById('modalCardId').textContent=c.cardId||'---';
+  document.getElementById('modalImportId').textContent=c.importId||'---';
+  const imgEl=document.getElementById('modalImg');
+  imgEl.classList.add('loading');
+  const imgUrl=getCardImageForDisplay(c,currentModalLang,currentModalVersion);
+  imgEl.src=imgUrl;
+  imgEl.onload=()=>{imgEl.classList.remove('loading');};
+  imgEl.onerror=()=>{imgEl.classList.remove('loading');};
+}
+function buildDetailVersionSelect(){
+  const select=document.getElementById('modalVersionSelect');
+  select.innerHTML=AVAILABLE_VERSIONS.map(v=>`<option value="${v}" ${currentModalVersion===v?'selected':''}>${v.toUpperCase()}</option>`).join('');
+  select.onchange=(e)=>{currentModalVersion=e.target.value;updateDetailModalContent();};
+}
+function buildDetailLangSwitch(){
+  const container=document.getElementById('modalLangSwitch');
+  const langNames={"zh-Hans":"简中","zh-Hant":"繁中","en-EN":"EN","fr-FR":"FR","de-DE":"DE","pl-PL":"PL","pt-BR":"PT","ru-RU":"RU","it-IT":"IT","es-ES":"ES","ko-KR":"KR","ja-JP":"JP"};
+  container.innerHTML=LANG_LIST.map(l=>`<button class="lang-btn ${currentModalLang===l.code?'active':''}" data-lang="${l.code}">${langNames[l.code]||l.code}</button>`).join('');
+  container.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      currentModalLang=btn.dataset.lang;
+      updateDetailModalContent();
+      buildDetailLangSwitch();
+      buildDetailRelatedCards();
+    });
   });
-
-  // 刷新卡组和卡牌展示
-  updateAllDecksUI();
-  renderCards();
-
-  const status = document.getElementById('genStatus');
-  if(status){
-    status.style.display = 'block';
-    status.textContent = `已应用版本 ${targetVersion.toUpperCase()}，共 ${changed} 张卡`;
+}
+function buildDetailRelatedCards(){
+  const section=document.getElementById('relatedSection');
+  const container=document.getElementById('relatedContainer');
+  if(!currentModalCard){section.classList.remove('visible');container.innerHTML='';return;}
+  const card=currentModalCard;
+  const cardId=card.cardId;
+  const related=[];
+  if(card.canCreate&&card.canCreate.length){for(let childId of card.canCreate){const child=cardIndex[childId];if(child) related.push({card:child,relation:'生成'});}}
+  const parents=parentOfMap[cardId]||[];
+  for(let parentId of parents){const parent=cardIndex[parentId];if(parent) related.push({card:parent,relation:'上级'});}
+  if(veteranMap[cardId]){const vetId=veteranMap[cardId];const vetCard=cardIndex[vetId];if(vetCard) related.push({card:vetCard,relation:'老兵版'});}
+  if(becomesVeteranMap[cardId]){const origId=becomesVeteranMap[cardId];const origCard=cardIndex[origId];if(origCard) related.push({card:origCard,relation:'原版'});}
+  const seen=new Set();
+  const uniqueRelated=[];
+  for(let item of related){if(!seen.has(item.card.cardId)){seen.add(item.card.cardId);uniqueRelated.push(item);}}
+  if(uniqueRelated.length===0){section.classList.remove('visible');container.innerHTML='';return;}
+  const groups={};
+  for(let item of uniqueRelated){if(!groups[item.relation]) groups[item.relation]=[];groups[item.relation].push(item.card);}
+  const order=['原版','老兵版','上级','生成'];
+  let html='';
+  for(let rel of order){
+    if(groups[rel]&&groups[rel].length){
+      html+=`<div class="related-group"><div class="related-group-title">${rel}</div><div class="related-grid">`;
+      for(let c of groups[rel]){
+        const lang=urlParams.lang||getDisplayLang(c)||'zh-Hans';
+        const imgUrl=getCardImageForDisplay(c,lang,currentModalVersion);
+        const borderColor=getFactionColor(c.faction);
+        const reserveMark=c.reserved?'<i class="reserve-icon-sm"></i>':'';
+        const title=(c.titleMap&&c.titleMap[lang])?c.titleMap[lang]:c.titleZh;
+        const nameColor=c.permanentPool?PERMANENT_POOL_NAME_COLOR:'#faf0cf';
+        const exileTag=buildExileTag(c);
+        html+=`<div class="related-card-item" data-cardid="${c.cardId}" style="border-color:${borderColor};">
+                  <div class="card-img">${exileTag}<img loading="lazy" src="${imgUrl}" alt="${title}"></div>
+                  <div class="card-info"><div class="card-name"><span style="color:${nameColor}">${title}</span>${reserveMark}</div></div>
+              </div>`;
+      }
+      html+=`</div></div>`;
+    }
+  }
+  section.classList.add('visible');
+  container.innerHTML=html;
+  container.querySelectorAll('.related-card-item').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const cid=el.dataset.cardid;
+      const targetCard=cardIndex[cid];
+      if(targetCard){currentModalCard=targetCard;currentModalLang=urlParams.lang||getDisplayLang(targetCard)||'zh-Hans';currentModalVersion=DEFAULT_VERSION;updateDetailModalContent();buildDetailVersionSelect();buildDetailLangSwitch();buildDetailRelatedCards();}
+    });
+  });
+}
+function isDarkPixelDetail(data,x,y,width,threshold){const idx=(y*width+x)*4;const r=data[idx],g=data[idx+1],b=data[idx+2];return Math.max(r,g,b)<=threshold;}
+async function saveCardAsTransparent(){
+  const imgEl=document.getElementById('modalImg');
+  const saveImgBtn=document.getElementById('saveImgBtn');
+  if(!imgEl?.complete||imgEl.naturalWidth===0){alert("图片未加载完成");return;}
+  saveImgBtn.disabled=true;
+  const originalText=saveImgBtn.innerText;
+  saveImgBtn.innerText="💾 处理中...";
+  try{
+    const src=imgEl.src;
+    const resp=await fetch(src);
+    if(!resp.ok) throw new Error("fetch failed");
+    const blob=await resp.blob();
+    const bitmap=await createImageBitmap(blob);
+    const w=bitmap.width,h=bitmap.height;
+    const tempCanvas=document.createElement('canvas');
+    tempCanvas.width=w;tempCanvas.height=h;
+    const tempCtx=tempCanvas.getContext('2d');
+    tempCtx.drawImage(bitmap,0,0);
+    const imgData=tempCtx.getImageData(0,0,w,h);
+    const data=imgData.data;
+    const visited=new Uint8Array(w*h);
+    const queue=[];
+    const threshold=50;
+    const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+    for(const [cx,cy] of corners){const idx=cy*w+cx;if(!visited[idx]&&isDarkPixelDetail(data,cx,cy,w,threshold)){visited[idx]=1;queue.push([cx,cy]);}}
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    let transparentCount=0;
+    while(queue.length>0){
+      const [x,y]=queue.shift();
+      const idx=(y*w+x)*4;
+      data[idx+3]=0;transparentCount++;
+      for(const [dx,dy] of dirs){
+        const nx=x+dx,ny=y+dy;
+        if(nx>=0&&nx<w&&ny>=0&&ny<h){
+          const nidx=ny*w+nx;
+          if(!visited[nidx]&&isDarkPixelDetail(data,nx,ny,w,threshold)){visited[nidx]=1;queue.push([nx,ny]);}
+        }
+      }
+    }
+    tempCtx.putImageData(imgData,0,0);
+    const pngBlob=await new Promise(r=>tempCanvas.toBlob(r,'image/png'));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(pngBlob);
+    a.download=`${currentModalCard?.titleZh||'card'}_${currentModalLang}.png`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    alert(`✅ 保存成功！透明边缘 ${transparentCount} 像素`);
+  }catch(e){
+    alert(`❌ 保存失败: ${e.message}`);
+    console.error(e);
+  }finally{
+    saveImgBtn.disabled=false;
+    saveImgBtn.innerText=originalText;
+  }
+}
+async function copyDetailLink(){
+  const url=document.getElementById('modalImg').src;
+  try{await navigator.clipboard.writeText(url);alert('已复制链接');}
+  catch(e){
+    try{
+      const textarea=document.createElement('textarea');
+      textarea.value=url;textarea.style.position='fixed';textarea.style.top='-9999px';textarea.style.left='-9999px';
+      document.body.appendChild(textarea);textarea.select();textarea.setSelectionRange(0,99999);
+      document.execCommand('copy');document.body.removeChild(textarea);alert('已复制链接');
+    }catch(e2){alert(url);}
   }
 }
 
-// 事件委托，避免重建后失效
-document.getElementById('genModal').addEventListener('click', function(e){
-  if(e.target && e.target.id === 'applySetAllBtn'){
-    applySetAllVersions();
-  }
-});
 // ==================== 随机填充 ====================
 function getMaxQuantity(rarity){
-  switch(rarity){
-    case 'Standard':return 4;
-    case 'Limited':return 3;
-    case 'Special':return 2;
-    case 'Elite':return 1;
-    default:return 4;
-  }
+  switch(rarity){case 'Standard':return 4;case 'Limited':return 3;case 'Special':return 2;case 'Elite':return 1;default:return 4;}
 }
-function getCardEffectiveFaction(card){
-  return card.exile||card.faction;
-}
+function getCardEffectiveFaction(card){return card.exile||card.faction;}
 function computeAllyCount(main,ally){
-  if(main===ally) return 0; // 主盟相同：全部记为主国
+  if(main===ally) return 0;
   let cnt=0;
-  for(const {card,count} of deckMap.values()){
-    if(getCardEffectiveFaction(card)===ally) cnt+=count;
-  }
+  for(const {card,count} of deckMap.values()){if(getCardEffectiveFaction(card)===ally) cnt+=count;}
   return cnt;
 }
 function validateDeckForFill(main,ally){
@@ -3204,12 +3652,8 @@ function buildCandidatePool(main,ally,allowReserve){
     if(card.isSpawn||card.isVeteranSet) continue;
     if(!allowReserve&&card.reserved) continue;
     const eff=getCardEffectiveFaction(card);
-    if(sameNation){
-      if(eff!==main) continue;
-    }else{
-      if(eff!==main&&eff!==ally) continue;
-      if(eff===ally&&card.rarity==='Elite') continue;
-    }
+    if(sameNation){if(eff!==main) continue;}
+    else{if(eff!==main&&eff!==ally) continue;if(eff===ally&&card.rarity==='Elite') continue;}
     const entry=deckMap.get(card.id);
     const current=entry?entry.count:0;
     const maxQ=getMaxQuantity(card.rarity);
@@ -3219,18 +3663,10 @@ function buildCandidatePool(main,ally,allowReserve){
   }
   return pool;
 }
-function getCostLayer(cost){
-  if(cost<=1) return 0;
-  if(cost<=3) return 1;
-  if(cost<=5) return 2;
-  if(cost<=7) return 3;
-  return 4;
-}
+function getCostLayer(cost){if(cost<=1) return 0;if(cost<=3) return 1;if(cost<=5) return 2;if(cost<=7) return 3;return 4;}
 function getCardWeight(item,params){
   const card=item.card;
   let w=1;
-
-  // 费用加权
   if(params.costMode!=='none'&&params.costStrength>0){
     const cost=card.cost;
     let inRange=false;
@@ -3239,8 +3675,6 @@ function getCardWeight(item,params){
     else if(params.costMode==='high') inRange=cost>=6;
     if(inRange) w*=(1+params.costStrength*30);
   }
-
-  // 关键词加权
   if(params.keyword&&params.keywordStrength>0){
     const kws=params.keyword.split('%').map(s=>s.trim().toLowerCase()).filter(s=>s.length>0);
     if(kws.length){
@@ -3249,43 +3683,30 @@ function getCardWeight(item,params){
       if(card.titleZh) texts.push(card.titleZh);
       if(card.textMap) for(const k in card.textMap) texts.push(card.textMap[k]);
       if(card.text_zh) texts.push(card.text_zh);
-      if(card.attributes) for(const a of card.attributes){
-        texts.push(a);
-        if(attrTranslation[a]) texts.push(attrTranslation[a]);
-      }
+      if(card.attributes) for(const a of card.attributes){texts.push(a);if(attrTranslation[a]) texts.push(attrTranslation[a]);}
       let hit=false;
-      for(const kw of kws){
-        if(texts.some(t=>t&&t.toLowerCase().includes(kw))){hit=true;break;}
-      }
+      for(const kw of kws){if(texts.some(t=>t&&t.toLowerCase().includes(kw))){hit=true;break;}}
       if(!hit&&card.exile){
         const exileName=getFactionName(card.exile);
         const exileTexts=['流亡','exile',exileName];
-        for(const kw of kws){
-          if(exileTexts.some(t=>t&&t.toLowerCase().includes(kw))){hit=true;break;}
-        }
+        for(const kw of kws){if(exileTexts.some(t=>t&&t.toLowerCase().includes(kw))){hit=true;break;}}
       }
       if(hit) w*=(1+params.keywordStrength*50);
     }
   }
-
-  // 造价加权
   if(params.rarityMode!=='none'&&params.rarityStrength>0){
     const rarity=card.rarity||'Standard';
     const order={Standard:0,Limited:1,Special:2,Elite:3}[rarity]??0;
     if(params.rarityMode==='low') w*=(1+(3-order)**4*params.rarityStrength);
     else if(params.rarityMode==='high') w*=(1+order**4*params.rarityStrength);
   }
-
   return w;
 }
 function weightedRandom(items,weights){
   const total=weights.reduce((a,b)=>a+b,0);
   if(total<=0) return items[Math.floor(Math.random()*items.length)];
   let r=Math.random()*total;
-  for(let i=0;i<items.length;i++){
-    r-=weights[i];
-    if(r<=0) return items[i];
-  }
+  for(let i=0;i<items.length;i++){r-=weights[i];if(r<=0) return items[i];}
   return items[items.length-1];
 }
 function randomFillDeck(){
@@ -3302,7 +3723,6 @@ function randomFillDeck(){
     const rarityStrength=parseInt(document.getElementById('rfRarityStrength').value)/100;
     const quantityMode=document.getElementById('rfQuantityMode').value;
     const quantityStrength=parseInt(document.getElementById('rfQuantityStrength').value)/100;
-
     let main=mainNation,ally=allyNation;
     if(!lockNation){
       const customIds=customFactions.map(f=>f.id);
@@ -3310,10 +3730,7 @@ function randomFillDeck(){
       const allyOptions=getAllFactionIds().filter(f=>f!=='neutral');
       main=mainOptions[Math.floor(Math.random()*mainOptions.length)];
       ally=allyOptions[Math.floor(Math.random()*allyOptions.length)];
-
-      // 同步到全局与界面
-      mainNation=main;
-      allyNation=ally;
+      mainNation=main;allyNation=ally;
       const mainSel=document.getElementById('mainNationSelect');
       const allySel=document.getElementById('allyNationSelect');
       const mMain=document.getElementById('mobileMainNation');
@@ -3324,16 +3741,10 @@ function randomFillDeck(){
       if(mAlly) mAlly.value=ally;
       updateFactionStats();
     }
-
     const validation=validateDeckForFill(main,ally);
-    if(!validation.valid){
-      alert('当前卡组不合法，无法随机填充：\n'+validation.reason);
-      return;
-    }
-
+    if(!validation.valid){alert('当前卡组不合法，无法随机填充：\n'+validation.reason);return;}
     const sameNation=(main===ally);
     const params={costMode,costStrength,keyword,keywordStrength,rarityMode,rarityStrength,quantityMode,quantityStrength};
-
     let guard=0;
     while(Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0)<39 && guard++<800){
       const total=Array.from(deckMap.values()).reduce((s,e)=>s+e.count,0);
@@ -3342,37 +3753,25 @@ function randomFillDeck(){
       let pool=buildCandidatePool(main,ally,allowReserve);
       if(!sameNation&&allyCount>=12) pool=pool.filter(it=>it.eff!==ally);
       if(pool.length===0) break;
-
       const layers=[[],[],[],[],[]];
       for(const it of pool) layers[getCostLayer(it.card.cost)].push(it);
-      const layerWeights=layers.map(layer=>{
-        let sum=0;
-        for(const it of layer) sum+=getCardWeight(it,params);
-        return sum;
-      });
+      const layerWeights=layers.map(layer=>{let sum=0;for(const it of layer) sum+=getCardWeight(it,params);return sum;});
       const nonEmpty=layers.map((l,i)=>l.length>0?i:-1).filter(i=>i>=0);
       if(nonEmpty.length===0) break;
       let chosenLayer;
       const totalLayerWeight=nonEmpty.reduce((s,i)=>s+layerWeights[i],0);
-      if(totalLayerWeight>0){
-        chosenLayer=weightedRandom(nonEmpty,nonEmpty.map(i=>layerWeights[i]));
-      }else{
-        chosenLayer=nonEmpty[Math.floor(Math.random()*nonEmpty.length)];
-      }
+      if(totalLayerWeight>0){chosenLayer=weightedRandom(nonEmpty,nonEmpty.map(i=>layerWeights[i]));}
+      else{chosenLayer=nonEmpty[Math.floor(Math.random()*nonEmpty.length)];}
       const layerItems=layers[chosenLayer];
       const weights=layerItems.map(it=>getCardWeight(it,params));
       const chosenItem=weightedRandom(layerItems,weights);
-
       let maxAdd=Math.min(chosenItem.remaining,39-total);
       if(!sameNation&&chosenItem.eff===ally) maxAdd=Math.min(maxAdd,12-allyCount);
       if(maxAdd<=0) continue;
-
       let addCount=1;
-      if(quantityMode==='none'){
-        addCount=Math.floor(Math.random()*maxAdd)+1;
-      }else{
-        const ks=[];
-        const ws=[];
+      if(quantityMode==='none'){addCount=Math.floor(Math.random()*maxAdd)+1;}
+      else{
+        const ks=[],ws=[];
         for(let k=1;k<=maxAdd;k++){
           ks.push(k);
           let w=1;
@@ -3384,13 +3783,11 @@ function randomFillDeck(){
       }
       addCount=Math.min(addCount,maxAdd);
       if(addCount<=0) continue;
-
       const card=chosenItem.card;
       let entry=deckMap.get(card.id);
       if(entry) entry.count+=addCount;
       else deckMap.set(card.id,{card,count:addCount});
     }
-
     updateAllDecksUI();
     renderCards();
     updateFactionStats();
@@ -3402,15 +3799,11 @@ function randomFillDeck(){
     setTimeout(()=>{if(statusEl)statusEl.style.display='none';},3000);
   }
 }
-
-// 绑定事件
 function bindRandomFillEvents(){
   const openModal=()=>{
+    if(viewOnlyMode||returnMode) return;
     const validation=validateDeckForFill(mainNation,allyNation);
-    if(!validation.valid){
-      alert('当前卡组不合法，无法随机填充：\n'+validation.reason);
-      return;
-    }
+    if(!validation.valid){alert('当前卡组不合法，无法随机填充：\n'+validation.reason);return;}
     document.getElementById('randomFillModal').style.display='flex';
   };
   document.getElementById('randomFillBtn')?.addEventListener('click',openModal);
@@ -3419,12 +3812,7 @@ function bindRandomFillEvents(){
   document.getElementById('rfCancelBtn')?.addEventListener('click',()=>{document.getElementById('randomFillModal').style.display='none';});
   document.getElementById('randomFillModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('randomFillModal'))document.getElementById('randomFillModal').style.display='none';});
   document.getElementById('rfStartBtn')?.addEventListener('click',randomFillDeck);
-
-  // 强度滑条数值显示
-  const bindRange=(id,valId)=>{
-    const el=document.getElementById(id),val=document.getElementById(valId);
-    if(el&&val){el.addEventListener('input',()=>{val.textContent=el.value;});}
-  };
+  const bindRange=(id,valId)=>{const el=document.getElementById(id),val=document.getElementById(valId);if(el&&val){el.addEventListener('input',()=>{val.textContent=el.value;});}};
   bindRange('rfCostStrength','rfCostStrengthVal');
   bindRange('rfKeywordStrength','rfKeywordStrengthVal');
   bindRange('rfRarityStrength','rfRarityStrengthVal');
@@ -3443,11 +3831,80 @@ function openGenModal(){
   updatePdfHint();
 }
 
+// ==================== 初始化其他 ====================
+function initNav(){
+  const mb=document.getElementById('menuToggleBtn'),md=document.getElementById('navMenu');
+  mb.onclick=e=>{e.stopPropagation();md.classList.toggle('open');};
+  document.addEventListener('click',e=>{if(!mb.contains(e.target)&&!md.contains(e.target))md.classList.remove('open');});
+}
+function initSidebars(){
+  const t=document.getElementById('mobileDeckToggle');
+  const p=document.getElementById('mobileDeckPanel');
+  const o=document.getElementById('mobileOverlay');
+  const c=document.getElementById('mobileCloseDeck');
+  t?.addEventListener('click',()=>{p.classList.add('open');o.classList.add('show');});
+  c?.addEventListener('click',()=>{p.classList.remove('open');o.classList.remove('show');});
+  o?.addEventListener('click',()=>{p.classList.remove('open');o.classList.remove('show');});
+  document.getElementById('mobileClearDeck')?.addEventListener('click',clearDeck);
+  document.getElementById('statsBtn')?.addEventListener('click',showStatsModal);
+  document.getElementById('mobileStatsBtn')?.addEventListener('click',showStatsModal);
+  document.getElementById('statsModalClose')?.addEventListener('click',()=>{document.getElementById('statsModal').style.display='none';});
+  document.getElementById('statsModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('statsModal'))document.getElementById('statsModal').style.display='none';});
+  setupQRImportExport();
+}
+function bindDeckEvents(){
+  document.getElementById('clearDeckBtn')?.addEventListener('click',clearDeck);
+  document.getElementById('importBtn').onclick=()=>{if(viewOnlyMode) return;const code=document.getElementById('importCode').value.trim();if(code)importDeckFromCode(code);else alert('请输入卡组代码');};
+  document.getElementById('mobileImportBtn').onclick=()=>{if(viewOnlyMode) return;const code=document.getElementById('mobileImportCode').value.trim();if(code)importDeckFromCode(code);else alert('请输入卡组代码');};
+  document.getElementById('exportBtn').onclick=exportAndCopy;
+  document.getElementById('mobileExportBtn').onclick=exportAndCopy;
+  document.getElementById('genImgBtn').onclick=()=>openGenModal();
+  document.getElementById('mobileGenImgBtn').onclick=()=>openGenModal();
+  const updateNation=()=>{
+    if(viewOnlyMode) return;
+    mainNation=document.getElementById('mainNationSelect').value;
+    allyNation=document.getElementById('allyNationSelect').value;
+    document.getElementById('mobileMainNation').value=mainNation;
+    document.getElementById('mobileAllyNation').value=allyNation;
+    updateAllDecksUI();updateFactionStats();
+  };
+  document.getElementById('mainNationSelect').addEventListener('change',updateNation);
+  document.getElementById('allyNationSelect').addEventListener('change',updateNation);
+  document.getElementById('mobileMainNation').addEventListener('change',()=>{if(viewOnlyMode) return;mainNation=document.getElementById('mobileMainNation').value;document.getElementById('mainNationSelect').value=mainNation;updateAllDecksUI();updateFactionStats();});
+  document.getElementById('mobileAllyNation').addEventListener('change',()=>{if(viewOnlyMode) return;allyNation=document.getElementById('mobileAllyNation').value;document.getElementById('allyNationSelect').value=allyNation;updateAllDecksUI();updateFactionStats();});
+}
+function applySetAllVersions(){
+  const sel=document.getElementById('setAllVersionSelect');
+  const targetVersion=sel?sel.value:'';
+  if(!targetVersion) return;
+  let changed=0;
+  for(const {card} of deckMap.values()){
+    if(card.isCustom) continue;
+    if(!card.cardId) continue;
+    cardVersionMap.set(card.cardId,targetVersion);
+    changed++;
+  }
+  document.querySelectorAll('#versionListContent .version-row').forEach(row=>{
+    const cid=row.dataset.cardId;
+    if(!cid) return;
+    const s=row.querySelector('select');
+    if(s&&cardVersionMap.has(cid)){s.value=cardVersionMap.get(cid);}
+  });
+  updateAllDecksUI();
+  renderCards();
+  const status=document.getElementById('genStatus');
+  if(status){status.style.display='block';status.textContent=`已应用版本 ${targetVersion.toUpperCase()}，共 ${changed} 张卡`;}
+}
+document.getElementById('genModal').addEventListener('click',function(e){
+  if(e.target&&e.target.id==='applySetAllBtn'){applySetAllVersions();}
+});
+
 window.addEventListener('load',()=>{
   initNav();
   initSidebars();
   loadData();
   bindRandomFillEvents();
+  bindUrlFeatureEvents();
 });
 </script>
 </body>
