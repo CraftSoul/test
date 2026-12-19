@@ -1294,7 +1294,7 @@ function applyUrlParams(){
     if(parsedOk){
       viewOnlyMode=true;
       document.body.classList.add('view-only');
-      urlParams.limit=0;
+      limitParam=0;
     }else{
       setTimeout(()=>alert('viewOnly 模式需要有效的 deckCode，已降级为普通模式'),150);
     }
