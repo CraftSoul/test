@@ -1245,6 +1245,18 @@ function loadDeckFromParsed({mainFaction,allyFaction,cardEntries}){
   updateAllDecksUI();renderCards();updateFactionStats();
 }
 
+function syncNationFilterToDeck(){
+  if(limitParam!==2) return;
+  nationFilterSyncing=true;
+  selectedFilters.factions.clear();
+  if(mainNation) selectedFilters.factions.add(mainNation);
+  if(allyNation&&allyNation!==mainNation) selectedFilters.factions.add(allyNation);
+  document.querySelectorAll('.filter-chip[data-filter="faction"]').forEach(ch=>{
+    ch.classList.toggle('active',selectedFilters.factions.has(ch.dataset.val));
+  });
+  nationFilterSyncing=false;
+}
+
 function applyUrlParams(){
   if(viewOnlyMode || urlParams.viewOnly){
     urlParams.limit = 0;
@@ -1314,17 +1326,6 @@ function applyUrlParams(){
         if(v==='spawn'||v==='veteran'||v==='custom') ch.style.display='none';
       });
     }
-  }
-  function syncNationFilterToDeck(){
-    if(limitParam!==2) return;
-    nationFilterSyncing=true;
-    selectedFilters.factions.clear();
-    if(mainNation) selectedFilters.factions.add(mainNation);
-    if(allyNation&&allyNation!==mainNation) selectedFilters.factions.add(allyNation);
-    document.querySelectorAll('.filter-chip[data-filter="faction"]').forEach(ch=>{
-      ch.classList.toggle('active',selectedFilters.factions.has(ch.dataset.val));
-    });
-    nationFilterSyncing=false;
   }
   // 刷新 UI
   updateAllDecksUI();
