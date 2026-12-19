@@ -745,6 +745,7 @@ body.view-only .deck-card-row{cursor:default}
         <div style="font-size:1.2rem;font-weight:bold;color:#ffefbf;">🎲 随机填充卡组</div>
         <span id="randomFillClose" style="font-size:1.8rem;cursor:pointer;color:#e9d49c;">&times;</span>
       </div>
+      <div class="kapi-note" style="margin-bottom:10px;">※ 随机填充卡池受当前「扩展包筛选」限制：仅从已勾选扩展包中的卡牌抽取。未勾选任何扩展包时不受限制。</div>
       <div class="section-label">基础</div>
       <div class="switch-row" style="margin-bottom:12px;">
         <div class="switch-item" style="flex:1;">
@@ -1005,6 +1006,7 @@ let initialDeckCode=null;
 let returnMode=false;
 let viewOnlyMode=false;
 let limitParam=0;
+let nationFilterSyncing=false;
 
 const LANG_LIST=[
   {code:'zh-Hans',label:'简体中文'},{code:'zh-Hant',label:'繁體中文'},
@@ -1280,6 +1282,7 @@ function applyUrlParams(){
     if(parsedOk){
       viewOnlyMode=true;
       document.body.classList.add('view-only');
+      urlParams.limit=0;
     }else{
       setTimeout(()=>alert('viewOnly 模式需要有效的 deckCode，已降级为普通模式'),150);
     }
@@ -1312,6 +1315,17 @@ function applyUrlParams(){
       });
     }
   }
+  function syncNationFilterToDeck(){
+    if(limitParam!==2) return;
+    nationFilterSyncing=true;
+    selectedFilters.factions.clear();
+    if(mainNation) selectedFilters.factions.add(mainNation);
+    if(allyNation&&allyNation!==mainNation) selectedFilters.factions.add(allyNation);
+    document.querySelectorAll('.filter-chip[data-filter="faction"]').forEach(ch=>{
+      ch.classList.toggle('active',selectedFilters.factions.has(ch.dataset.val));
+    });
+    nationFilterSyncing=false;
+  }
   // 刷新 UI
   updateAllDecksUI();
   renderCards();
@@ -1335,15 +1349,16 @@ function validateStandardDeck(main,ally){
   for(const {card,count} of deckMap.values()){
     if(card.isSpawn||card.isVeteranSet) return {ok:false,reason:`包含衍生/老兵卡：${getDisplayTitle(card)}`};
     if(card.isCustom) return {ok:false,reason:`包含自定义卡：${getDisplayTitle(card)}`};
-    const eff=getCardEffectiveFaction(card);
+    const inMain=cardMatchesNation(card,main);
+    const inAlly=cardMatchesNation(card,ally);
     if(sameNation){
-      if(eff!==main) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国`};
+      if(!inMain) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国`};
     }else{
-      if(eff!==main&&eff!==ally) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国或盟国`};
+      if(!inMain&&!inAlly) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国或盟国`};
     }
     const maxQ=getMaxQuantity(card.rarity);
     if(count>maxQ) return {ok:false,reason:`卡牌 ${getDisplayTitle(card)} 数量 ${count} 超过上限 ${maxQ}`};
-    if(!sameNation&&eff===ally){
+    if(!sameNation&&!inMain&&inAlly){
       allyCount+=count;
       if(card.rarity==='Elite') return {ok:false,reason:`盟国卡牌 ${getDisplayTitle(card)} 不能是精英`};
     }
@@ -2017,6 +2032,20 @@ function renderPagination(){
 // ==================== 卡组操作 ====================
 function addToDeck(card){
   if(viewOnlyMode) return;
+  if(limitParam===2){
+    const same=(mainNation===allyNation);
+    const inMain=cardMatchesNation(card,mainNation);
+    const inAlly=cardMatchesNation(card,allyNation);
+    if(same){
+      if(!inMain){alert('该卡牌阵营不属于主国');return;}
+    }else{
+      if(!inMain&&!inAlly){alert('该卡牌不属于主国或盟国');return;}
+        if(!inMain&&inAlly&&card.rarity==='Elite'){alert('盟国卡牌不能是精英');return;}
+      }
+    const maxQ=getMaxQuantity(card.rarity);
+    const cur=deckMap.get(card.id)?.count||0;
+    if(cur>=maxQ)return;
+  }
   let entry=deckMap.get(card.id);
   if(entry) entry.count++;else deckMap.set(card.id,{card,count:1});
   if(!cardVersionMap.has(card.cardId)&&!card.isCustom) cardVersionMap.set(card.cardId,DEFAULT_VERSION);
@@ -3643,10 +3672,20 @@ function getMaxQuantity(rarity){
   switch(rarity){case 'Standard':return 4;case 'Limited':return 3;case 'Special':return 2;case 'Elite':return 1;default:return 4;}
 }
 function getCardEffectiveFaction(card){return card.exile||card.faction;}
+function cardMatchesNation(card, nation){
+  if(!nation) return false;
+  if(card.faction===nation) return true;
+  if(card.exile&&card.exile===nation) return true;
+  return false;
+}
 function computeAllyCount(main,ally){
   if(main===ally) return 0;
   let cnt=0;
-  for(const {card,count} of deckMap.values()){if(getCardEffectiveFaction(card)===ally) cnt+=count;}
+  for(const {card,count} of deckMap.values()){
+    const inMain=cardMatchesNation(card,main);
+    const inAlly=cardMatchesNation(card,ally);
+    if(!inMain&&inAlly) cnt+=count;
+  }
   return cnt;
 }
 function validateDeckForFill(main,ally){
@@ -3657,15 +3696,16 @@ function validateDeckForFill(main,ally){
   let allyCount=0;
   for(const {card,count} of deckMap.values()){
     if(card.isSpawn||card.isVeteranSet) return {valid:false,reason:`包含衍生/老兵卡：${getDisplayTitle(card)}`};
-    const eff=getCardEffectiveFaction(card);
+    const inMain=cardMatchesNation(card,main);
+    const inAlly=cardMatchesNation(card,ally);
     if(sameNation){
-      if(eff!==main) return {valid:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国`};
+      if(!inMain) return {valid:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国`};
     }else{
-      if(eff!==main&&eff!==ally) return {valid:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国或盟国`};
+      if(!inMain&&!inAlly) return {valid:false,reason:`卡牌 ${getDisplayTitle(card)} 阵营不属于主国或盟国`};
     }
     const maxQ=getMaxQuantity(card.rarity);
     if(count>maxQ) return {valid:false,reason:`卡牌 ${getDisplayTitle(card)} 数量 ${count} 超过上限 ${maxQ}`};
-    if(!sameNation&&eff===ally){
+    if(!sameNation&&!inMain&&inAlly){
       allyCount+=count;
       if(card.rarity==='Elite') return {valid:false,reason:`盟国卡牌 ${getDisplayTitle(card)} 不能是精英`};
     }
@@ -3679,15 +3719,26 @@ function buildCandidatePool(main,ally,allowReserve){
   for(const card of allCards){
     if(card.isSpawn||card.isVeteranSet) continue;
     if(!allowReserve&&card.reserved) continue;
+    if(selectedFilters.sets.size){
+      const effSets=getEffectiveSets(card);
+      let hit=false;
+      for(const s of effSets){if(selectedFilters.sets.has(s)){hit=true;break;}}
+      if(!hit) continue;
+    }
     const eff=getCardEffectiveFaction(card);
-    if(sameNation){if(eff!==main) continue;}
-    else{if(eff!==main&&eff!==ally) continue;if(eff===ally&&card.rarity==='Elite') continue;}
+    const inMain=cardMatchesNation(card,main);
+    const inAlly=cardMatchesNation(card,ally);
+    if(sameNation){if(!inMain) continue;}
+    else{
+      if(!inMain&&!inAlly) continue;
+      if(!inMain&&inAlly&&card.rarity==='Elite') continue;
+    }
     const entry=deckMap.get(card.id);
     const current=entry?entry.count:0;
     const maxQ=getMaxQuantity(card.rarity);
     const remaining=maxQ-current;
     if(remaining<=0) continue;
-    pool.push({card,eff,maxQ,current,remaining});
+    pool.push({card,eff:inMain?main:(inAlly?ally:''),isAllyOnly:(!inMain&&inAlly),maxQ,current,remaining});
   }
   return pool;
 }
@@ -3779,7 +3830,7 @@ function randomFillDeck(){
       if(total>=39) break;
       let allyCount=sameNation?0:computeAllyCount(main,ally);
       let pool=buildCandidatePool(main,ally,allowReserve);
-      if(!sameNation&&allyCount>=12) pool=pool.filter(it=>it.eff!==ally);
+      if(!sameNation&&allyCount>=12) pool=pool.filter(it=>!it.isAllyOnly);
       if(pool.length===0) break;
       const layers=[[],[],[],[],[]];
       for(const it of pool) layers[getCostLayer(it.card.cost)].push(it);
@@ -3794,7 +3845,7 @@ function randomFillDeck(){
       const weights=layerItems.map(it=>getCardWeight(it,params));
       const chosenItem=weightedRandom(layerItems,weights);
       let maxAdd=Math.min(chosenItem.remaining,39-total);
-      if(!sameNation&&chosenItem.eff===ally) maxAdd=Math.min(maxAdd,12-allyCount);
+      if(!sameNation&&chosenItem.isAllyOnly) maxAdd=Math.min(maxAdd,12-allyCount);
       if(maxAdd<=0) continue;
       let addCount=1;
       if(quantityMode==='none'){addCount=Math.floor(Math.random()*maxAdd)+1;}
@@ -3894,12 +3945,12 @@ function bindDeckEvents(){
     allyNation=document.getElementById('allyNationSelect').value;
     document.getElementById('mobileMainNation').value=mainNation;
     document.getElementById('mobileAllyNation').value=allyNation;
-    updateAllDecksUI();updateFactionStats();
+    updateAllDecksUI();updateFactionStats()if(limitParam===2){syncNationFilterToDeck();applyFilters();};
   };
   document.getElementById('mainNationSelect').addEventListener('change',updateNation);
   document.getElementById('allyNationSelect').addEventListener('change',updateNation);
-  document.getElementById('mobileMainNation').addEventListener('change',()=>{if(viewOnlyMode) return;mainNation=document.getElementById('mobileMainNation').value;document.getElementById('mainNationSelect').value=mainNation;updateAllDecksUI();updateFactionStats();});
-  document.getElementById('mobileAllyNation').addEventListener('change',()=>{if(viewOnlyMode) return;allyNation=document.getElementById('mobileAllyNation').value;document.getElementById('allyNationSelect').value=allyNation;updateAllDecksUI();updateFactionStats();});
+  document.getElementById('mobileMainNation').addEventListener('change',()=>{if(viewOnlyMode) return;mainNation=document.getElementById('mobileMainNation').value;document.getElementById('mainNationSelect').value=mainNation;updateAllDecksUI();updateFactionStats();if(limitParam===2){syncNationFilterToDeck();applyFilters();}});
+  document.getElementById('mobileAllyNation').addEventListener('change',()=>{if(viewOnlyMode) return;allyNation=document.getElementById('mobileAllyNation').value;document.getElementById('allyNationSelect').value=allyNation;updateAllDecksUI();updateFactionStats();if(limitParam===2){syncNationFilterToDeck();applyFilters();}});
 }
 function applySetAllVersions(){
   const sel=document.getElementById('setAllVersionSelect');
