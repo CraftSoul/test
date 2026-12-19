@@ -3950,7 +3950,7 @@ function bindDeckEvents(){
     allyNation=document.getElementById('allyNationSelect').value;
     document.getElementById('mobileMainNation').value=mainNation;
     document.getElementById('mobileAllyNation').value=allyNation;
-    updateAllDecksUI();updateFactionStats()if(limitParam===2){syncNationFilterToDeck();applyFilters();};
+    updateAllDecksUI();updateFactionStats();if(limitParam===2){syncNationFilterToDeck();applyFilters();};
   };
   document.getElementById('mainNationSelect').addEventListener('change',updateNation);
   document.getElementById('allyNationSelect').addEventListener('change',updateNation);
