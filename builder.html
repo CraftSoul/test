@@ -1339,6 +1339,11 @@ function applyUrlParams(){
     renderPagination();
   }
   applyLimitToFilters();
+  if(limitParam===2){
+    syncNationFilterToDeck();
+    const fg=document.querySelector('.filter-group [data-target="factionBody"]');
+  }
+  applyFilters();
 }
 
 function validateStandardDeck(main,ally){
